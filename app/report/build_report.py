@@ -16,7 +16,7 @@ from reportlab.lib.units import inch
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
-from reportlab.platypus import (BaseDocTemplate, Frame, FrameBreak, KeepTogether, NextPageTemplate, PageTemplate,
+from reportlab.platypus import (BaseDocTemplate, CondPageBreak, Frame, FrameBreak, KeepTogether, NextPageTemplate, PageTemplate,
                                 Paragraph, Spacer, Table, TableStyle)
 
 HERE = Path(__file__).resolve().parent
@@ -56,6 +56,8 @@ TABLES = ["req", "uc", "at", "bench", "ex", "probe", "t2s", "nfr", "tests", "rev
 TAB = {k: "Table " + ROMAN[i] for i, k in enumerate(TABLES)}
 count = {"h1": 0, "h2": 0}
 S = []                                                                    # the story
+HEIGHTS = {}
+SCRATCH = Canvas(io.BytesIO())                                            # only to measure flowables
 
 
 def esc(s):
@@ -113,7 +115,15 @@ def table(key, caption, header, rows, widths, center=(), width=CW, extra=()):
 
 
 def T(key, *a, **k):
-    S.append(KeepTogether([Spacer(1, 6)] + table(key, *a, **k) + [Spacer(1, 7)]))
+    """A short table stays in one piece. A long one may continue in the next column (its header row repeats), so
+    that no column is left half empty; it only starts where the caption, the header and a few rows fit."""
+    parts = table(key, *a, **k)
+    height = sum(f.wrapOn(SCRATCH, CW, 10000)[1] for f in parts)
+    HEIGHTS[key] = round(height)
+    if height <= 185:
+        S.append(KeepTogether([Spacer(1, 6)] + parts + [Spacer(1, 7)]))
+    else:
+        S.extend([CondPageBreak(110), Spacer(1, 6)] + parts + [Spacer(1, 7)])
 
 
 # ------------------------------------------------------------------------------------------------ Fig. 1
@@ -645,12 +655,11 @@ for i, r in enumerate([
 # ------------------------------------------------------------------------------------------------ layout
 TH = 1.95 * inch                                                         # height of the title block on page 1
 colh = H - TM - BM
-scratch = Canvas(io.BytesIO())
 ZERO = dict(leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
 
 
 def float_height(page):
-    return sum(f.wrapOn(scratch, FULL, colh)[1] for f in FLOATS.get(page, [])) + (12 if page in FLOATS else 0)
+    return sum(f.wrapOn(SCRATCH, FULL, colh)[1] for f in FLOATS.get(page, [])) + (12 if page in FLOATS else 0)
 
 
 def draw_floats(canvas, doc):
@@ -674,3 +683,4 @@ doc = BaseDocTemplate(str(OUT), pagesize=letter, pageTemplates=templates, title=
                       author=", ".join(INFO["authors"]), subject="P4 report")
 doc.build(S)
 print("wrote", OUT, "pages:", doc.page)
+print("table heights (pt):", HEIGHTS)
