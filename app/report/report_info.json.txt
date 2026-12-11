@@ -2,7 +2,8 @@
  "title": "Sign-Text: A Two-Way Sign Language Translation Web App",
  "subtitle": "P4 Final Report",
  "authors": [
-  "Lido91"
+  "Hongyu Wu",
+  "Ziyue Zhang"
  ],
  "affiliation": "School of Computer Science, University of Oklahoma, Norman, OK, USA",
  "email": "",

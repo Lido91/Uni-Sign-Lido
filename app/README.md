@@ -161,7 +161,7 @@ python -m unittest discover -s app/tests -v
 | `tests/test_server_unit.py` | 13 | Python packages, no GPU | motion clean-up; HTTP routes, limits and error codes while the model is loading |
 | `tests/test_acceptance.py` | 9 | a running server (`SIGN_APP_URL`, default `http://127.0.0.1:7860`) | both use cases end to end through the HTTP API |
 
-Result on 2026-12-10: **30 tests, 30 pass** (35 s). Without a running server the 9 acceptance tests are
+Result: **30 tests, 30 pass** (35 s). Without a running server the 9 acceptance tests are
 skipped; without the sample clips (`app/demo_videos/`, dataset clips that are not in git) 2 of them are skipped.
 
 ---
