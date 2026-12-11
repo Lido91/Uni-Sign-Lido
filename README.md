@@ -1,3 +1,7 @@
+> **Sign ⇄ Text web app (software engineering course project).** A two-way ASL ⇄ English translation web app built on
+> this code base lives in [`app/`](app/). Start here: [`app/README.md`](app/README.md) (deployment, training, tests) ·
+> [user guide](app/docs/USER_GUIDE.md) · [developer documentation](app/docs/DEVELOPER.md).
+
 <h3 align="center"><a href="" style="color:#9C276A">
 Uni-Sign: Toward Unified Sign Language Understanding at Scale</a></h3>
 <h5 align="center"> 

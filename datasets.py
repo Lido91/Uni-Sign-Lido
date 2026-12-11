@@ -492,7 +492,12 @@ class S2T_Dataset(Base_Dataset):
             duration = len(pose['scores'])
             start = 0
                 
-        if duration > self.max_length:
+        shubert = getattr(self.args, 'pose_encoder', 'stgcn') == 'shubert'
+        if shubert:
+            # SHuBERT's own frame rule (linspace at evaluation), so its checkpoints see their training contract
+            from shubert_port import shubert_frame_indices
+            tmp = shubert_frame_indices(duration, self.max_length, self.phase == 'train')
+        elif duration > self.max_length:
             tmp = sorted(random.sample(range(duration), k=self.max_length))
         else:
             tmp = list(range(duration))
@@ -511,6 +516,9 @@ class S2T_Dataset(Base_Dataset):
         confs = confs_tmp
     
         kps_with_scores = load_part_kp(skeletons, confs, force_ok=True)
+        if shubert:
+            from shubert_port import streams_from_pickle
+            kps_with_scores.update(streams_from_pickle(pose, tmp))
 
         support_rgb_dict = {}
         if self.rgb_support:

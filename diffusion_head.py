@@ -11,6 +11,10 @@ class DiTAdaLayerNorm(nn.Module):
         super(DiTAdaLayerNorm, self).__init__()
         self.epsilon = epsilon
         self.weight = torch.nn.Parameter(torch.randn(feature_dim, feature_dim * 2))
+        # True = upstream MoMADiff's formula, gamma * (x - mean / (var + eps)) + beta. Needed to run MoMADiff's own
+        # weights and for a head that is the same function as MoMADiff's (set by models_unified_moma --diff_adaln
+        # upstream). A plain attribute: not in the state dict; the default below is this repo's formula.
+        self.upstream = False
 
     def __call__(self, x, condition):
         """
@@ -27,6 +31,8 @@ class DiTAdaLayerNorm(nn.Module):
         # `x - mean / (var + eps)` mis-parenthesization breaks shift
         # invariance and explodes on low-variance activations. This head is
         # trained from scratch here, so no checkpoint compatibility is lost.
+        if self.upstream:
+            return gamma * (x - _mean / (_var + self.epsilon)) + beta
         x_layer_norm = gamma * ((x - _mean) / torch.sqrt(_var + self.epsilon)) + beta
         return x_layer_norm
 

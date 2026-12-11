@@ -468,6 +468,8 @@ def get_args_parser():
     parser.add_argument('--train_label_path', default='',
                         help='Override the config train label file, e.g. '
                              'labels.test to finetune on test-only poses')
+    parser.add_argument('--dev_label_path', default='', help='Override the config dev label file')
+    parser.add_argument('--test_label_path', default='', help='Override the config test label file')
     parser.add_argument('--pose_root_override', default='',
                         help='Replace the config pose dir for S2T datasets; '
                              'may contain a {} placeholder for the split, e.g. '

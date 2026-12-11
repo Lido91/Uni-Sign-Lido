@@ -1,0 +1,11 @@
+{
+ "title": "Sign-Text: A Two-Way Sign Language Translation Web App",
+ "subtitle": "P4 Final Report",
+ "authors": [
+  "Lido91"
+ ],
+ "affiliation": "School of Computer Science, University of Oklahoma, Norman, OK, USA",
+ "email": "",
+ "repo": "https://github.com/Lido91/Uni-Sign-Lido",
+ "outside_users": ""
+}

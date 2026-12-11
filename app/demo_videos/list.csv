@@ -1,0 +1,48 @@
+match,dataset,video_id,file,reference,app_output,word_f1
+exact,How2Sign,-a1HIguW14M_5-8-rgb_front.mp4,exact/how2sign_that_s_good__-a1HIguW14M_5-8-rgb_front.mp4,That's good.,That's good.,1.0
+exact,How2Sign,1BE6JW91TyM_0-8-rgb_front.mp4,exact/how2sign_hi_i_m_jennifer_cail__1BE6JW91TyM_0-8-rgb_front.mp4,"Hi, I'm Jennifer Cail.","Hi, I'm Jennifer Cail.",1.0
+exact,How2Sign,F2p-lvoavoI_9-5-rgb_front.mp4,exact/how2sign_i_m_robert_todd_and_thank_you_for_watchi__F2p-lvoavoI_9-5-rgb_front.mp4,I'm Robert Todd and thank you for watching.,I'm Robert Todd and thank you for watching.,1.0
+exact,How2Sign,fvyDE8T9trM_9-5-rgb_front.mp4,exact/how2sign_i_m_robert_todd_and_thank_you_for_watchi__fvyDE8T9trM_9-5-rgb_front.mp4,"I'm Robert Todd, and thank you for watching.",I'm Robert Todd and thank you for watching.,1.0
+exact,How2Sign,DpzyzJvORMg_18-3-rgb_front.mp4,exact/how2sign_have_a_great_day__DpzyzJvORMg_18-3-rgb_front.mp4,Have a great day.,Have a great day.,1.0
+exact,How2Sign,5T4P9SM0_ck_29-5-rgb_front.mp4,exact/how2sign_one_two_three_four__5T4P9SM0_ck_29-5-rgb_front.mp4,"One, two, three, four.","One, two, three, four.",1.0
+exact,How2Sign,ad4_GWc5XRo_7-8-rgb_front.mp4,exact/how2sign_one_two_three__ad4_GWc5XRo_7-8-rgb_front.mp4,"One, two, three.","One, two, three.",1.0
+exact,How2Sign,DOUfX5-ExYc_8-3-rgb_front.mp4,exact/how2sign_inhale_and_exhale__DOUfX5-ExYc_8-3-rgb_front.mp4,Inhale and exhale.,Inhale and exhale.,1.0
+exact,How2Sign,DOUfX5-ExYc_9-3-rgb_front.mp4,exact/how2sign_inhale_and_exhale__DOUfX5-ExYc_9-3-rgb_front.mp4,Inhale and exhale.,Inhale and exhale.,1.0
+exact,How2Sign,CylhtiqMiTc_5-8-rgb_front.mp4,exact/how2sign_inhale_and_exhale__CylhtiqMiTc_5-8-rgb_front.mp4,Inhale and exhale.,Inhale and exhale.,1.0
+exact,How2Sign,D9kXrUDRKu8_0-5-rgb_front.mp4,exact/how2sign_i_m_ivan_madar__D9kXrUDRKu8_0-5-rgb_front.mp4,I'm Ivan Madar.,I'm Ivan Madar.,1.0
+exact,OpenASL,TDT-e8-n33o-00:00:24.980-00:00:26.120.mp4,exact/openasl_hello_everyone__TDT-e8-n33o-00-00-24.980-00-00-26.120.mp4,Hello everyone.,Hello everyone.,1.0
+exact,OpenASL,tU_EnJ2E9zo-00:00:08.359-00:00:09.419.mp4,exact/openasl_hello_everyone__tU_EnJ2E9zo-00-00-08.359-00-00-09.419.mp4,Hello everyone.,Hello everyone.,1.0
+exact,OpenASL,rx5AScibUiQ-00:00:03.419-00:00:06.131.mp4,exact/openasl_hello_welcome_to_the_daily_moth__rx5AScibUiQ-00-00-03.419-00-00-06.131.mp4,"Hello, welcome to the Daily Moth.","Hello, welcome to The Daily Moth.",1.0
+exact,OpenASL,SWI4H8_iaJE-00:20:07.782-00:20:11.210.mp4,exact/openasl_see_you_tomorrow_and_stay_with_the_light__SWI4H8_iaJE-00-20-07.782-00-20-11.210.mp4,See you tomorrow And stay with the light!,See you tomorrow and stay with the light.,1.0
+exact,OpenASL,UtaalIeIeAM-00:11:10.570-00:11:13.539.mp4,exact/openasl_see_you_tomorrow_and_stay_with_the_light__UtaalIeIeAM-00-11-10.570-00-11-13.539.mp4,See you tomorrow and stay with the light!,See you tomorrow and stay with the light.,1.0
+exact,OpenASL,5dVs413UwiQ-00:00:03.419-00:00:06.631.mp4,exact/openasl_hello_welcome_to_the_daily_moth__5dVs413UwiQ-00-00-03.419-00-00-06.631.mp4,"Hello, welcome to the Daily Moth.","Hello, welcome to The Daily Moth.",1.0
+exact,OpenASL,fIbxApGphXU-00:00:24.960-00:00:26.320.mp4,exact/openasl_hello_everyone__fIbxApGphXU-00-00-24.960-00-00-26.320.mp4,Hello everyone.,Hello everyone.,1.0
+exact,OpenASL,rrpmoFE9AxQ-00:00:03.253-00:00:05.964.mp4,exact/openasl_hello_welcome_to_the_daily_moth__rrpmoFE9AxQ-00-00-03.253-00-00-05.964.mp4,"Hello, welcome to the Daily Moth.","Hello, welcome to The Daily Moth.",1.0
+exact,OpenASL,XVmKZnAlPbw-00:00:31.632-00:00:32.399.mp4,exact/openasl_thank_you__XVmKZnAlPbw-00-00-31.632-00-00-32.399.mp4,Thank you.,Thank you.,1.0
+exact,OpenASL,KLWZMjtNaNU-00:04:55.759-00:04:57.399.mp4,exact/openasl_we_hope_to_see_you_there__KLWZMjtNaNU-00-04-55.759-00-04-57.399.mp4,We hope to see you there.,We hope to see you there.,1.0
+exact,OpenASL,I4RR6Va9LZA-00:00:37.500-00:00:40.219.mp4,exact/openasl_thank_you_for_your_support__I4RR6Va9LZA-00-00-37.500-00-00-40.219.mp4,Thank you for your support!,Thank you for your support.,1.0
+exact,OpenASL,UMQh-3Z04gA-00:06:01.461-00:06:04.029.mp4,exact/openasl_thank_you_for_sharing__UMQh-3Z04gA-00-06-01.461-00-06-04.029.mp4,Thank you for sharing.,Thank you for sharing.,1.0
+exact,OpenASL,SMRdEA8MCsc-00:04:16.800-00:04:20.420.mp4,exact/openasl_see_you_next_time__SMRdEA8MCsc-00-04-16.800-00-04-20.420.mp4,See you next time.,See you next time.,1.0
+close,How2Sign,1lSZAzOSNGs_0-8-rgb_front.mp4,close/how2sign_my_name_is_jared_todd__1lSZAzOSNGs_0-8-rgb_front.mp4,My name is Jared Todd.,My name is Jared.,0.89
+close,How2Sign,2KGzerm1dT0_0-5-rgb_front.mp4,close/how2sign_my_name_is_ryan_wells__2KGzerm1dT0_0-5-rgb_front.mp4,My name is Ryan Wells.,My name is Ryan.,0.89
+close,How2Sign,1imaK8eDk5Q_0-8-rgb_front.mp4,close/how2sign_hi_i_m_les_whitley__1imaK8eDk5Q_0-8-rgb_front.mp4,"Hi, I'm Les Whitley.",I'm Les Whitley.,0.86
+close,How2Sign,-_3bUhnn4PU_0-8-rgb_front.mp4,close/how2sign_hi_today_we_re_going_to_draw_on_coquille__-_3bUhnn4PU_0-8-rgb_front.mp4,"Hi, today, we're going to draw on coquille board.","Hi, today we're going to draw on a coquille compass.",0.84
+close,How2Sign,cZhGkz4jNnk_0-8-rgb_front.mp4,close/how2sign_hi_so_what_is_green_tea__cZhGkz4jNnk_0-8-rgb_front.mp4,Hi so what is green tea?,What is green tea?,0.8
+close,How2Sign,1th1WRwLP30_1-8-rgb_front.mp4,close/how2sign_my_name_is_terry_neven__1th1WRwLP30_1-8-rgb_front.mp4,My name is Terry Neven.,My name is Ty Neven.,0.8
+close,How2Sign,DhN9zRgCbBU_12-5-rgb_front.mp4,close/how2sign_good_girl__DhN9zRgCbBU_12-5-rgb_front.mp4,Good girl!,"Jump, good girl.",0.8
+close,How2Sign,1cDoGd8wPfw_14-5-rgb_front.mp4,close/how2sign_and_one_two_and_three_four__1cDoGd8wPfw_14-5-rgb_front.mp4,"And one, two and three, four.","Three, four, and one, two, three, four.",0.77
+close,How2Sign,1Npqw3j6-w0_0-8-rgb_front.mp4,close/how2sign_hi_i_m_jennifer_cail__1Npqw3j6-w0_0-8-rgb_front.mp4,"Hi, I'm Jennifer Cail.","Hi, I'm Jennifer Cai.",0.75
+close,How2Sign,FuY84v7zanQ_20-8-rgb_front.mp4,close/how2sign_there_you_have_it__FuY84v7zanQ_20-8-rgb_front.mp4,There you have it.,There we have it.,0.75
+close,How2Sign,0reLP4Ynpnk_0-5-rgb_front.mp4,close/how2sign_hi_i_m_stan_defreitas_mr_green_thumb__0reLP4Ynpnk_0-5-rgb_front.mp4,"Hi, I'm Stan DeFreitas, ""Mr. Green Thumb"".","Hi, I'm Stan DeFreitas.",0.73
+close,How2Sign,1bW7yGVA6GA_0-8-rgb_front.mp4,close/how2sign_hi_my_name_is_lanie_mccormick__1bW7yGVA6GA_0-8-rgb_front.mp4,"Hi, my name is Lanie McCormick.",My name is Lanie O.,0.73
+close,How2Sign,E6Cnf4SEZc0_0-8-rgb_front.mp4,close/how2sign_hi_i_m_ty_brown_with_dogbehavioronline_c__E6Cnf4SEZc0_0-8-rgb_front.mp4,Hi I'm Ty Brown with dogbehavioronline.com.,"Hi, I'm Ty Brown with the dog.",0.71
+close,OpenASL,eK0qbGyQ-eA-00:12:19.113-00:12:22.032.mp4,close/openasl_see_you_tomorrow_and_stay_with_the_light__eK0qbGyQ-eA-00-12-19.113-00-12-22.032.mp4,See you tomorrow and stay with the light!,"See you tomorrow, stay with the light.",0.93
+close,OpenASL,MS-fjYK__5g-00:17:43.353-00:17:46.898.mp4,close/openasl_have_a_wonderful_weekend_and_stay_with_t__MS-fjYK__5g-00-17-43.353-00-17-46.898.mp4,Have a wonderful weekend and stay with the light!,"Have a great weekend, and stay with the light.",0.89
+close,OpenASL,nlZiGUd6ViM-00:20:47.578-00:20:51.916.mp4,close/openasl_have_a_wonderful_weekend_and_stay_with_t__nlZiGUd6ViM-00-20-47.578-00-20-51.916.mp4,"Have a wonderful weekend, and stay with the light!",Have a great weekend and stay with the light!,0.89
+close,OpenASL,yYYYXAAbH7A-00:11:30.313-00:11:34.067.mp4,close/openasl_have_a_wonderful_weekend_and_stay_with_t__yYYYXAAbH7A-00-11-30.313-00-11-34.067.mp4,"Have a wonderful weekend, And stay with the light!",Have a great weekend and stay with the light.,0.89
+close,OpenASL,QAVt8hEdGJs-00:00:32.798-00:00:37.503.mp4,close/openasl_my_name_is_joseph_lewis_or_joey_for_shor__QAVt8hEdGJs-00-00-32.798-00-00-37.503.mp4,"My name is Joseph Lewis, or Joey for short.","My name is Joseph Lewis, or Joey.",0.88
+close,OpenASL,l97V32eVY9g-00:00:16.879-00:00:20.356.mp4,close/openasl_hi_my_name_is_lauren_weibert__l97V32eVY9g-00-00-16.879-00-00-20.356.mp4,"Hi, my name is Lauren Weibert.","Hi, my name is Lauren Weiss.",0.83
+close,OpenASL,BfUPRI3h4vo-00:09:56.928-00:10:00.390.mp4,close/openasl_hello_my_name_is_jiayi_zhou__BfUPRI3h4vo-00-09-56.928-00-10-00.390.mp4,"Hello, my name is Jiayi Zhou.","Hi, my name is Jiayi Zhou.",0.83
+close,OpenASL,CvlyhtXd9e8-00:09:36.875-00:09:40.879.mp4,close/openasl_i_want_to_show_you_a_deaf_bing__CvlyhtXd9e8-00-09-36.875-00-09-40.879.mp4,I want to show you a Deaf Bing.,Now I want to show you one Deaf Bing.,0.82
+close,OpenASL,cOLbmvM8BX0-00:00:05.620-00:00:08.000.mp4,close/openasl_my_name_is_jon_kessel__cOLbmvM8BX0-00-00-05.620-00-00-08.000.mp4,My name is Jon Kessel.,My name is Jon Kees.,0.8
+close,OpenASL,8NRDuefNAB8-00:20:10.000-00:20:12.001.mp4,close/openasl_thanks_for_watching_the_daily_moth__8NRDuefNAB8-00-20-10.000-00-20-12.001.mp4,Thanks for watching the Daily Moth.,Thank you for watching The Daily Moth.,0.77

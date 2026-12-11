@@ -82,4 +82,8 @@ class S2T_Dataset_Pose2D_KLVAE(S2T_Dataset):
             confs_tmp.append(confs[index])
 
         kps_with_scores = load_part_kp(skeletons_tmp, confs_tmp, force_ok=True)
+        if getattr(self.args, "pose_encoder", "stgcn") == "shubert":
+            # same frames as the VAE target, for the REPA teacher (SHuBERT encoder on the ground-truth pose)
+            from shubert_port import streams_from_pickle
+            kps_with_scores.update(streams_from_pickle(pose, tmp))
         return kps_with_scores, {}

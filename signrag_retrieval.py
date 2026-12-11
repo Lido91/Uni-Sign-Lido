@@ -89,10 +89,12 @@ def encode_with_mt5(model, Z, pose_mask):
 
 
 @torch.no_grad()
-def extract_split(model, uargs, split, args):
+def extract_split(model, uargs, split, args, ds=None):
+    """ds: a dataset to encode instead of the label file of args.dataset (e.g. sign_dict_feats.py)."""
     out_dir = os.path.join(args.feat_dir, split)
     os.makedirs(out_dir, exist_ok=True)
-    ds = S2T_Dataset_Uniform(path=label_path(args.dataset, split), args=uargs, phase=split)
+    if ds is None:
+        ds = S2T_Dataset_Uniform(path=label_path(args.dataset, split), args=uargs, phase=split)
     if args.limit:
         ds.list = ds.list[:args.limit]
     loader = DataLoader(ds, batch_size=args.batch_size, num_workers=args.num_workers,

@@ -243,7 +243,9 @@ class Uni_Sign(nn.Module):
             f"{type(self).__name__} does not implement part-text injection"
         )
 
-    def encode_pose(self, src_input, part_text_features=None):
+    def encode_pose(self, src_input, part_text_features=None, return_pre_proj=False):
+        """return_pre_proj: also return the (B, T, 1024) per-frame ST-GCN feature (4 parts concatenated + part_para,
+        before pose_proj) — the REPA target of models_unified_rag."""
         # RGB branch forward
         if self.args.rgb_support:
             rgb_support_dict = {}
@@ -312,8 +314,10 @@ class Uni_Sign(nn.Module):
             features.append(pool_feat)
         
         # concat sub-pose feature across token dimension
-        inputs_embeds = torch.cat(features, dim=-1) + self.part_para
-        inputs_embeds = self.pose_proj(inputs_embeds)
+        pre_proj = torch.cat(features, dim=-1) + self.part_para
+        inputs_embeds = self.pose_proj(pre_proj)
+        if return_pre_proj:
+            return inputs_embeds, pre_proj
         return inputs_embeds
 
     def forward(self, src_input, tgt_input):

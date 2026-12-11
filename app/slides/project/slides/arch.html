@@ -1,0 +1,53 @@
+<section id="arch" data-transition="fade">
+<h2 class="ax-title">What happened behind the screen</h2>
+<svg style="position:absolute; left:128px; top:240px" width="1664" height="700" viewBox="0 0 1664 700" aria-label="Architecture in three lanes: browser, server process and disk. Teal arrows trace sign to text: camera, HTTP layer, pose detector, sign encoder, shared language model, back to the browser. Orange arrows trace text to sign: text input, HTTP layer, sign lookup and the shared language model, sign generator, pose decoder, motion smoothing, back to the character in the browser.">
+<defs><marker id="axt" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#0D7A74" stroke="none"/></marker><marker id="axo" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#B25600" stroke="none"/></marker></defs>
+<rect x="1" y="1" width="289" height="698" fill="#E6ECF2" stroke="#B9C4CF" stroke-width="2"/><rect x="320" y="1" width="1054" height="698" fill="#E6ECF2" stroke="#B9C4CF" stroke-width="2"/><rect x="1404" y="1" width="259" height="698" fill="#E6ECF2" stroke="#B9C4CF" stroke-width="2"/>
+<path d="M274 115 L330 115" fill="none" stroke="#0D7A74" stroke-width="3" stroke-linejoin="round" marker-end="url(#axt)"/>
+<path d="M546 115 L564 115" fill="none" stroke="#0D7A74" stroke-width="3" stroke-linejoin="round" marker-end="url(#axt)"/>
+<path d="M810 115 L854 115" fill="none" stroke="#0D7A74" stroke-width="3" stroke-linejoin="round" marker-end="url(#axt)"/>
+<path d="M960 160 L960 244" fill="none" stroke="#0D7A74" stroke-width="3" stroke-linejoin="round" marker-end="url(#axt)"/>
+<path d="M700 295 L552 295" fill="none" stroke="#0D7A74" stroke-width="3" stroke-linejoin="round" marker-end="url(#axt)"/>
+<path d="M336 295 L280 295" fill="none" stroke="#0D7A74" stroke-width="3" stroke-linejoin="round" marker-end="url(#axt)"/>
+<path d="M274 485 L330 485" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+<path d="M546 485 L564 485" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+<path d="M546 390 L900 390 L900 346" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+<path d="M1000 340 L1000 434" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+<path d="M780 485 L824 485" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+<path d="M1070 485 L1104 485" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+<path d="M1234 530 L1234 584" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+<path d="M930 635 L552 635" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+<path d="M336 635 L280 635" fill="none" stroke="#B25600" stroke-width="3" stroke-linejoin="round" marker-end="url(#axo)"/>
+</svg>
+<p class="ax ax-lane" style="left:144px; top:254px; width:260px">BROWSER</p>
+<p class="ax ax-lane" style="left:464px; top:254px; width:700px">SERVER PROCESS · app/server.py</p>
+<p class="ax ax-lane" style="left:1548px; top:254px; width:230px">DISK</p>
+<p class="ax ax-box" style="left:144px; top:310px; width:258px"><b>Camera / upload</b><br><span style="color:#4A5868">records video</span></p>
+<p class="ax ax-box" style="left:144px; top:490px; width:258px"><b>Translation</b><br><span style="color:#4A5868">shown, read aloud</span></p>
+<p class="ax ax-box" style="left:144px; top:680px; width:258px"><b>Text or voice</b><br><span style="color:#4A5868">speech to text</span></p>
+<p class="ax ax-box" style="left:144px; top:830px; width:258px"><b>Character</b><br><span style="color:#4A5868">canvas, 24 fps</span></p>
+<p class="ax ax-box ax-http" style="left:464px; top:300px; width:210px"><b>HTTP layer</b></p>
+<p class="ax ax-box" style="left:698px; top:310px; width:240px"><b>Pose detector</b><br><span style="color:#4A5868">133 keypoints</span></p>
+<p class="ax ax-box ax-ck" style="left:988px; top:310px; width:240px"><b>Sign encoder</b><br><span style="color:#4A5868">pose → features</span></p>
+<p class="ax ax-box ax-ck" style="left:828px; top:490px; width:340px"><b>Shared language model</b><br><span style="color:#4A5868">decoder ← encoder</span></p>
+<p class="ax ax-box" style="left:698px; top:680px; width:210px"><b>Sign lookup</b><br><span style="color:#4A5868">word clips</span></p>
+<p class="ax ax-box ax-ck" style="left:958px; top:680px; width:240px"><b>Sign generator</b><br><span style="color:#4A5868">sentence → motion</span></p>
+<p class="ax ax-box ax-ck" style="left:1238px; top:680px; width:248px"><b>Pose decoder</b><br><span style="color:#4A5868">69 keypoints</span></p>
+<p class="ax ax-box" style="left:1058px; top:830px; width:428px"><b>Motion smoothing</b><br><span style="color:#4A5868">character view only</span></p>
+<p class="ax ax-box ax-one" style="left:1548px; top:310px; width:228px"><b>Pose detector</b></p>
+<p class="ax ax-box ax-ck ax-one" style="left:1548px; top:390px; width:228px"><b>Model weights</b></p>
+<p class="ax ax-box ax-one" style="left:1548px; top:470px; width:228px"><b>Tokenizer</b></p>
+<p class="ax ax-box ax-one" style="left:1548px; top:550px; width:228px"><b>Clip library</b></p>
+<p class="ax ax-box ax-one" style="left:1548px; top:630px; width:228px"><b>Pose decoder</b></p>
+<p class="ax ax-note" style="left:1548px; top:714px; width:228px">Loaded once, when the server starts</p>
+<p class="ax ax-note" style="left:1252px; top:310px; width:234px">Blue boxes are parts of one model</p>
+<p class="ax ax-lab" style="left:464px; top:340px; width:210px; color:#0D7A74">sign2text</p>
+<p class="ax ax-lab" style="left:464px; top:710px; width:210px; color:#B25600">text2sign</p>
+<p class="ax ax-lab" style="left:1100px; top:425px; width:200px; text-align:left; color:#0D7A74">pose features</p>
+<p class="ax ax-lab" style="left:684px; top:495px; width:134px; color:#0D7A74">English</p>
+<p class="ax ax-lab" style="left:688px; top:590px; width:300px; color:#B25600">sentence</p>
+<p class="ax ax-lab" style="left:1140px; top:615px; width:200px; text-align:left; color:#B25600">text features</p>
+<p class="ax ax-lab" style="left:708px; top:835px; width:330px; color:#B25600">keypoints + animation</p>
+<x-shape kind="rect" id="2aa0de78" style="position:absolute; top:50%; left:50%; width:300px; height:300px; background:#9aa0a6; transform:translate(-50%, -50%)"></x-shape>
+<aside>Back from the demo: this is what the two requests you just saw passed through. Three lanes: the browser, the server process and the files on disk. Teal arrows are sign to text: the video goes through the HTTP layer to the pose detector, which finds body and hand keypoints; the sign encoder and the shared language model turn them into an English sentence, which comes back to the browser. Orange arrows are text to sign: the sentence goes to a lookup of known sign clips and to the same language model, then the sign generator and the pose decoder produce keypoints, which are smoothed and sent back to drive the character. The two flows meet only in the shared language model. Speech recognition and read-aloud happen in the browser.</aside>
+</section>

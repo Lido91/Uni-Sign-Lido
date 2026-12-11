@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14202b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sign ⇄ Text">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<title>Sign ⇄ Text</title>
+<style>
+  /* An app shell: a bar on top, one screen at a time, a tab bar below (a side rail on wide windows).
+     Each direction has its own screen and its own colour: teal = sign to text, orange = text to sign. */
+  :root {
+    --bg: #eef1f5; --card: #ffffff; --ink: #14202b; --muted: #5c6b7a; --line: #dbe2ea;
+    --teal: #0d7a74; --teal-soft: #dff1ef; --orange: #b25600; --orange-soft: #fbeedd;
+    --accent: #14202b; --accent-soft: #e8edf3; --rec: #d23b30; --ok: #1f8a5b; --warn: #a15c07; --stage: #e3e9ef;
+  }
+  #screen-s2t, .tab[data-go="s2t"] { --accent: var(--teal); --accent-soft: var(--teal-soft); }
+  #screen-t2s, .tab[data-go="t2s"] { --accent: var(--orange); --accent-soft: var(--orange-soft); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); overflow: hidden; -webkit-tap-highlight-color: transparent;
+         font: 15px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Segoe UI", "Microsoft YaHei", sans-serif; }
+  #app { height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
+
+  /* top bar */
+  .appbar { display: flex; align-items: center; gap: 10px; background: var(--card); border-bottom: 1px solid var(--line);
+            padding: calc(10px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left)); }
+  .appbar h1 { flex: 1; min-width: 0; margin: 0; font-size: 17px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pill { display: inline-flex; align-items: center; gap: 7px; padding: 4px 11px; border-radius: 99px; white-space: nowrap;
+          background: var(--bg); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); max-width: 46vw; overflow: hidden; text-overflow: ellipsis; }
+  .dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #c9a227; }
+  .pill.ready .dot { background: var(--ok); } .pill.failed .dot { background: var(--rec); }
+
+  /* screens */
+  main { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  .screen { display: none; max-width: 1180px; margin: 0 auto; padding: 16px max(16px, env(safe-area-inset-right)) 24px max(16px, env(safe-area-inset-left)); }
+  .screen.active { display: block; }
+  .pane { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+  .pane + .pane { margin-top: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .label { font-size: 12px; font-weight: 600; letter-spacing: .8px; color: var(--muted); text-transform: uppercase; }
+
+  /* tab bar */
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--card); border-top: 1px solid var(--line);
+          padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  .brand { display: none; }
+  .tab { border: 0; border-radius: 0; background: none; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 4px 9px;
+         font-size: 11.5px; color: var(--muted); }
+  .tab svg { width: 24px; height: 24px; }
+  .tab.current { color: var(--accent); font-weight: 600; }
+  svg.ic { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* home */
+  .hero { padding: 10px 2px 2px; }
+  .hero h2 { margin: 0 0 6px; font-size: 30px; line-height: 1.15; letter-spacing: -.4px; }
+  .hero p { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 54ch; }
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin-top: 18px; }
+  .mode { position: relative; flex-direction: column; align-items: flex-start; gap: 5px; text-align: left; min-height: 210px; padding: 20px;
+          border: 0; border-radius: 22px; color: #fff; box-shadow: 0 6px 18px rgba(20, 32, 43, .12); }
+  .mode.s2t { background: linear-gradient(145deg, #0f8a83, #0a5f5b); }
+  .mode.t2s { background: linear-gradient(145deg, #b25600, #8a4200); }
+  .mode .ico { width: 54px; height: 54px; border-radius: 16px; background: rgba(255, 255, 255, .18); display: grid; place-items: center; margin-bottom: auto; }
+  .mode .ico svg { width: 30px; height: 30px; }
+  .mode .tag { font-size: 11.5px; font-weight: 600; letter-spacing: 1.5px; opacity: .9; margin-top: 18px; }
+  .mode b { font-size: 22px; line-height: 1.2; }
+  .mode .desc { font-size: 14.5px; line-height: 1.45; opacity: .95; }
+  .mode .arrow { position: absolute; top: 22px; right: 20px; width: 26px; height: 26px; opacity: .9; }
+  .fine { margin: 18px 2px 0; color: var(--muted); font-size: 12.5px; }
+
+  /* stages */
+  .stage { position: relative; background: var(--stage); border-radius: 18px; overflow: hidden; aspect-ratio: 4 / 3; max-height: 62vh;
+           width: 100%; display: flex; align-items: center; justify-content: center; }
+  .stage.dark { background: #15171c; }
+  .stage.square { aspect-ratio: 1 / 1; max-height: 58vh; background: linear-gradient(#f2f5f8, #dfe6ed); }
+  .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .stage video { object-fit: contain; background: #15171c; }
+  .mirror { transform: scaleX(-1); }
+  .hint { position: relative; z-index: 1; color: var(--muted); text-align: center; padding: 0 28px; font-size: 14px; }
+  .stage.dark .hint { color: #c9cdd6; }
+  .badge { position: absolute; z-index: 3; top: 12px; left: 12px; background: rgba(21, 23, 28, .72); color: #fff;
+           font-size: 12.5px; padding: 3px 9px; border-radius: 99px; display: none; align-items: center; gap: 6px; }
+  .badge.on { display: inline-flex; }
+  .badge i { width: 8px; height: 8px; border-radius: 50%; background: var(--rec); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+  .stage-corner { position: absolute; z-index: 3; top: 10px; right: 10px; }
+  .stage-corner button { background: rgba(21, 23, 28, .72); border-color: transparent; color: #fff; }
+
+  /* capture row: upload, shutter, keypoint switch */
+  .capture { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+  .capture > :first-child { justify-self: start; } .capture > :last-child { justify-self: end; }
+  .shutter { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .shutter-btn { width: 72px; height: 72px; padding: 0; border-radius: 50%; justify-content: center; background: #fff; border: 4px solid var(--ink); }
+  .shutter-btn i { width: 50px; height: 50px; border-radius: 50%; background: var(--rec); transition: all .15s; }
+  .shutter-btn.recording i { width: 26px; height: 26px; border-radius: 7px; }
+  .shutter-btn.busy i { display: none; }
+  .shutter-btn .spin { width: 28px; height: 28px; border-width: 3px; border-color: rgba(20, 32, 43, .2); border-top-color: var(--ink); }
+  #recLabel { font-size: 12.5px; color: var(--muted); text-align: center; }
+
+  /* controls */
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .spacer { flex: 1; }
+  button, .btn { font: inherit; border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 12px;
+           padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+  button:hover:not(:disabled), .btn:hover { border-color: #b9c4cf; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.small { padding: 5px 11px; font-size: 13px; border-radius: 10px; }
+  button.icon { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; }
+  button.icon svg { width: 20px; height: 20px; }
+  button.on { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  button:focus-visible, .btn:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn svg { width: 18px; height: 18px; }
+  textarea { width: 100%; min-height: 84px; resize: vertical; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
+             border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  select { font: inherit; padding: 5px 8px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .send { display: flex; gap: 8px; }
+  .send #genBtn { flex: 1; justify-content: center; padding: 11px 14px; font-size: 16px; }
+  .send #micBtn { padding: 11px 14px; }
+  .result { background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; min-height: 72px; font-size: 21px;
+            line-height: 1.4; display: flex; gap: 10px; align-items: flex-start; }
+  .result p { margin: 0; flex: 1; overflow-wrap: anywhere; }
+  .result p.empty { color: var(--muted); font-size: 15px; }
+  .meta { font-size: 12.5px; color: var(--muted); min-height: 19px; overflow-wrap: anywhere; }
+  .meta.warn { color: var(--warn); } .meta.err { color: var(--rec); }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .chip { font-size: 12.5px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); background: #fff; }
+  .chip.clip { border-color: #b9d7c8; background: #edf7f1; color: var(--ok); }
+  .ex { font-size: 13.5px; color: var(--accent); background: var(--accent-soft); border: 0; padding: 6px 12px; border-radius: 99px; text-align: left; }
+  label.check { font-size: 13px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; cursor: pointer; }
+  .spin { width: 14px; height: 14px; border: 2px solid rgba(255, 255, 255, .45); border-top-color: #fff;
+          border-radius: 50%; animation: sp .8s linear infinite; display: none; }
+  .busy .spin { display: inline-block; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .badge i { animation: none; } .shutter-btn i { transition: none; } }
+
+  /* wide windows: the tab bar becomes a side rail, and a screen splits into stage + panel */
+  @media (min-width: 900px) {
+    #app { grid-template-columns: 228px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .appbar { grid-column: 2; grid-row: 1; padding-left: 24px; padding-right: 24px; }
+    main { grid-column: 2; grid-row: 2; }
+    .tabs { grid-column: 1; grid-row: 1 / span 2; grid-template-columns: 1fr; align-content: start; gap: 4px; padding: 14px 10px;
+            border-top: 0; border-right: 1px solid var(--line); }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 6px 8px 16px; font-weight: 650; font-size: 15.5px; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; }
+    .tab { flex-direction: row; justify-content: flex-start; gap: 12px; padding: 11px 14px; border-radius: 12px; font-size: 14.5px; }
+    .tab.current { background: var(--accent-soft); }
+    .screen { padding: 24px; }
+    .split.active { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(330px, .9fr); gap: 20px; align-items: start; }
+    .split .pane + .pane { margin-top: 0; }
+    .stage { max-height: calc(100vh - 230px); } .stage.square { max-height: calc(100vh - 250px); }
+    .hero h2 { font-size: 36px; }
+    .mode { min-height: 250px; padding: 24px; }
+    #backBtn { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="appbar">
+    <button id="backBtn" class="icon" hidden aria-label="back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="barTitle"></h1>
+    <div id="status" class="pill"><span class="dot"></span><span id="statusText"></span></div>
+    <button id="langBtn" class="small" aria-label="language"></button>
+  </header>
+
+  <main>
+    <!-- ------------------------------------------------ home -->
+    <section class="screen" id="screen-home">
+      <div class="hero">
+        <h2 data-i18n="title"></h2>
+        <p data-i18n="homeLead"></p>
+      </div>
+      <div class="modes">
+        <button class="mode s2t" data-go="s2t">
+          <span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3z"/></svg></span>
+          <svg class="ic arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span class="tag" data-i18n="tagS2T"></span>
+          <b data-i18n="s2t"></b>
+          <span class="desc" data-i18n="cardS2T"></span>
+        </button>
+        <button class="mode t2s" data-go="t2s">
+          <span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3.5V16H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.5h5"/></svg></span>
+          <svg class="ic arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          <span class="tag" data-i18n="tagT2S"></span>
+          <b data-i18n="t2s"></b>
+          <span class="desc" data-i18n="cardT2S"></span>
+        </button>
+      </div>
+      <p class="fine" data-i18n="footer"></p>
+    </section>
+
+    <!-- ------------------------------------------------ sign -> text -->
+    <section class="screen split" id="screen-s2t">
+      <div class="pane">
+        <div class="stage dark" id="camStage">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div class="badge" id="recBadge"><i></i><span id="recTime">0.0 s</span></div>
+          <div class="stage-corner"><button id="camBtn" class="small"></button></div>
+          <div class="hint" id="camHint" data-i18n="camHint"></div>
+        </div>
+        <div class="capture">
+          <label class="btn" id="uploadLabel" for="file" tabindex="0"><svg class="ic" viewBox="0 0 24 24"><path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14"/></svg><span data-i18n="upload"></span></label>
+          <div class="shutter">
+            <button id="recBtn" class="shutter-btn" disabled aria-label="record"><span class="spin"></span><i></i></button>
+            <span id="recLabel"></span>
+          </div>
+          <label class="check"><input type="checkbox" id="showPose" checked><span data-i18n="showPose"></span></label>
+        </div>
+        <input id="file" type="file" accept="video/*" hidden>
+      </div>
+      <div class="pane">
+        <div class="card">
+          <span class="label" data-i18n="translation"></span>
+          <div class="result" aria-live="polite">
+            <p id="s2tText" class="empty" data-i18n="s2tEmpty"></p>
+            <button id="speakBtn" class="icon" disabled aria-label="read aloud">🔊</button>
+          </div>
+          <label class="check"><input type="checkbox" id="autoSpeak" checked><span data-i18n="autoSpeak"></span></label>
+          <div class="meta" id="s2tMeta"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------ text -> sign -->
+    <section class="screen split" id="screen-t2s">
+      <div class="pane">
+        <div class="stage square" id="avatarStage">
+          <canvas id="avatar"></canvas>
+          <div class="hint" id="avatarHint" data-i18n="avatarHint"></div>
+        </div>
+        <div class="row">
+          <button id="playBtn" class="small" disabled>⏸</button>
+          <button id="againBtn" class="small" disabled data-i18n="again"></button>
+          <select id="speed" aria-label="playback speed">
+            <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+          </select>
+          <div class="spacer"></div>
+          <button id="viewChar" class="small on" data-i18n="character"></button>
+          <button id="viewSkel" class="small" data-i18n="skeleton"></button>
+        </div>
+        <div class="chips" id="words"></div>
+      </div>
+      <div class="pane">
+        <div class="card">
+          <span class="label" data-i18n="sentence"></span>
+          <textarea id="text" maxlength="400" spellcheck="true"></textarea>
+          <div class="send">
+            <button id="micBtn"><span id="micLabel"></span></button>
+            <button id="genBtn" class="primary"><span class="spin"></span><span data-i18n="generate"></span></button>
+          </div>
+          <div class="row">
+            <span class="meta" data-i18n="duration"></span>
+            <select id="pace" aria-label="signing pace">
+              <option value="1.3" data-i18n="fast"></option>
+              <option value="1" selected data-i18n="normal"></option>
+              <option value="0.75" data-i18n="slow"></option>
+            </select>
+          </div>
+          <div class="meta" id="t2sMeta"></div>
+        </div>
+        <div class="card">
+          <span class="label" data-i18n="tryThese"></span>
+          <div class="row" id="examples"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" aria-label="screens">
+    <div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAANM0lEQVR42u1dfWxcV5X/nXPve+OZ8fc4zkcTnKYfCXVKC0lYCVRKpJaghVJ225DS7BYtRVSLigSILdoKNUGoQQRBRGkjWmhV2mYJJAjogti0FIpWVKzSiFLskPQjaRInbpNM7LE9Hs/Mu/fsH+9N4hg7dWq/N5POu9L84Y+Zee/3u+ec3zn33HcJ0x8MrCVghwGA+fNXpMoNpRUkskbIrgKoC4LLARDe3kNAeAmQQyS8W4h2OWPunv7+PaP+n9cqYIcAsNP5sGmCtVZVgG9b9M5updVtELkZwBJiBsS/LhFBPQwi8qEjQKwFgAMg2mk889jAkb/1TsRsJgRU/i5tC9+1XGn5EmD/hVk5IjYAXAxQuaK3/ew/YwWAACIAKSICEcNaUwb4CePRdwb6XuwZj99UH6TO8SWqYkaZru6NrPA4Ma+EiBJrvTOAE9cZ+Jhw7wAgYq0BkUPM7yayn0m2zNGF3Ilnx2Ep52EBvvk0LViWSST0NmZeY40BRDwQqToD+/wsQ8SASLNSsNbuKha99cPH9mWnckk0FfiZhd2rWNM2MF8mxouBfwtEkNIa1r5sPVmf7evdPRkJfPb7NjCww2QWLV9JDnaBqQK+jsE/TxdFpMV4HpguIwe7MouWr/TB38BTWQABQNOCZe0JV+0m5ovFmAr48XjLtiAeKaXF2oPFklk1fGzfqfGBmSdaQ8JV24nVxWJj8GdJs2qxxiNWFydctX2i5+Ezfh+mY/EV9zCr68R4HhCDP4ssaDGex6yu61h8xT0ATIA5yPdJX5PM4isvJ9i/BpKp3mRlhLkDjICvzL7215eADcTAswxASMzdxMqBiI3BDykwi1hi5ZCYu30ynmXyE63ly4jwF0B0PPujsALyRHBV9lDPPgYAYns7K3bj2R+NFbBil9je7v9i/opUxh3bS0xdAQEc4xTqsCBisXIoW2q4QrcmiqsIWBhU1mLwwx8MESHCwtZEcRU7sNcTswLExthEFgosMSsH9noWwUo/J6PY90eYnQXF7JUswKVBVhwTEGUwhkCAS5mILglWsmICIiRAREBEl8RBt+oRuU4MnphiAqoW7zwDM1YCKY4JiDzUGYMln7oJjUvegdLgMEipmIDoJj/BFkto7b4cK7d8FR3/cDXKuSG/raRGVHdduKDyyChUKomr7/0yutZ9FN5oAWIMiDkmIBIOFPtxoDCGpXd+Cld8+bMgpWAKY1V3SfUjQwO3UzqVw0UfWY33fPMrSC7oRHlopKok1F0eQFqhNDCE5qWXYMWWe9Dx3qtQHhr23VEV4gJHPQOr8pqEBC9fgE424Opv3IVFN34I5aERQCTyuBD6wjsxQ0QgXqWbMcIGXib/eydpGibFsMZARgtY9sVPo3HJIuzf+jgIACdciLEXPgFEBC8/CnYcOK3NQcU7OjMnJpB2QFpNTgIRIILy0AgW3ng90l0XoWfTVhSzp6DTaYgx4V9jx+JuCevmvUIRmZVX4uJbP46GeXMAa6tS8lMNDVOSUBliDHQ6jWL2FHo2bcXAC3vhNDf661Qhtt2HQgAxw8uPIvPeq3D1vf8BiMCWylVLfsTaaYEoxoITLoiAl7Y+jiO/fBo6lQSYQyNBh3THIEdj8a03+iY+kgcrHa3/nygAppkv2FIJxIxlX7wd6a6FePkHPwaFaAEcxs3asodEeytS8zthS2WwUkGzS22ooDezXoigNJDD4vU34sqv3glbDs96Z58AEZBWKA/nUR4eAQIVdCENsRaJ9lZk/+8FvProz0JN1EIRvaQUvJE8jv7qd3BbGkGsINZCrFTldT6TR0TgtrXg6K9/jz/f/S2MHDjsW/CFFAPEWOh0Ckd//TvopjTe8U8fhm5MBVuqog/EtlSubKY7dwB2NZTjYP/9P8Lhnb8BJ1zoVPJN31uTMrQyvHwB6UXzkbxoHsTaaFUoE8xYCZd+Zh2aly6BGSsGOxwngO8Z6MYUSrlh7N38fZz805/hNDUGmz/DdZ+hZ8JOUxqF4ycxevT16MUPE7z8GLrWfeR0cJ1ogeIZuG3NGOzZj95vfh/5w/1wWpojScIiIUCsBTsOyHWrQgCIJ1+KrPj7TCuO/uoZ7H/gcdixop98RQR+JASMv9kqJABBEjaZv3egHI1XfvgTHHzi5/7PyYZIwY+OgFqSmIG/Lw+PoHfzo3j9t3+E09rkb7u20Xdn6noDP5FpxdD+A9j7rYeQ238AbnsLxDNVu6b6ICAoqLntLXj9meew775HUR4egdvWXFXwa5YApgCzWQKfHQ2VbMDLD27DwW2/BDsaOp2sOvg1SYBmwnDRwmHA1QQ7ExbEX/0qD+XRs+kBHPnFU0i0t/jkmtroxg89ETuvnEER+nMerluWwg1XNeKeJ0/CUTNL3YgJqqEBxZMD0E2pmgE+1FrQW3E5TMAbQx7WrWzCzs9dhPcsSqDoCWba0inWL4frxtoDvyZckGKg6AmKnmDjRztw15o2uJowVLDgWaobkVJVkZg1T4CjCLmCQXta4aH1c7B2VTNODnloTSqo2exmruFyeFUIIABaEY4Pe3jfkiR+8K9zsXSui+yQByaqq81SkRNQmdhvDHn49PtbsPmf5yDlEk6OGDiKYOpsq2CkBFT8fckDvn1zJ+5c3YqxsiBflEnVzulVxaokb9GsYEdGgFaEwVGDziaFB9fPxYe70xgYtaeJmcxtl42gbDCzXOAtgq8UQTNCt8jwO+MCiZkdMbjm0iTu/2Qnls11kc0b6CkCrQQBOpNWSLsUOQHMwFDBYmDUorkhXKUeaiLG5M/eXMHijmtasPmmOSAA+ZKdEvxKkC5b3zVFHZBFfAIGRy0e/mMOjzyXg6vowrMAIqBQ9gH83i2duOOaFuQKFsbinOCfbQHVyRMFgvaUwpZbO9GWUrj3N1m0pTgUdxROZxz5vnNBi8Z96zqxemkSp/IWfJ5tOlWT7+R3UWomlIzFtd8+gr5BDwlNs35NoU0xzwg23pDB6nelcWLYnDf4Z6mgqF+BMPBE0JpkLJ3nolieeVkkOgLEr2Te8cQb2PrUAOY0KRBVQc3MMBaQ+LK5P+fBUeHIUg4J/9Oz/Qs/PY7Pbz8ORxMSmmCmyYLAJ6yar7Y2jSdfzOMvR0pIuQx7ocSAv5OgeYNrL0vhkdvmYUGrRq5gofnc4GsGEpoRdUOvBCqs5AFPvjiCr/z8BIbHLBxFocSkSNYDNPtSdEGrxiO3zcMHLkvhVH7yuGAFSLuEPYeL2PDfWSSdaT6IfzaTMCYcHzZ4oW8MCU1wVXi5SCSZsGeB5qTCyRGDGx44is03zcFnr2lBbtTCCs4KbiK++hjIWzy9N49UgqoSOzQTmhJ82hVe8KUIYwWJYInx89uPo/dYEVvWdqJQFpQ8OascUXFBTUlGY5UIEIlGNERajLNBZ2BbmvHg/+bwWtbDQ+vnoqNRYbBgzirICfxcwtgLSz3VTB5wzpllgfaUwq69eVz/3T48f3gMHU0anhHUxyEoVSTgTFwQtKcVDmbL+NjWo3j0uRwyzTpoY4wJiIYEI2hMEDwj+Pf/egN37TyBdIKhFKadL8QEzDg4+4W35gbGlmcGcPNDx5Abs2hOMmwdmEJNtKVUMs+OtML/9Obxj/f14U8Hx5B0CG93Q6ipxqyK/h4pWmiFUBOgmrnfWrsgzwpSLkWmw2MCpnBJsQqKRzQEiMirwc5BieGILh8lIojIq0zAK0HnTUxAhAQABAJeYSI8H+AfExAd/gK/FP88l8FPi7Vm3MGU8Qhf/bNYa8rgp3mwmNgtgr5gC3l8iEMEIg9EJIK+wWJiN6N/zyix7GB/J3lMQPjexzIziGUH+veMMgCI5YetsSUQRb8IW2/Bl4itsSWx/HCQB1yrs4d69kHsdmLFEDExTqHNfuNjbLdnD/XsA67VDHzQAiAhtUmsKcdWEO7sF2vKQmoTAAI+aBXwBwHWqsLg70+kWucws14dHM8dq6JZnv2stBKxX8++1vsz/zDPrXZ8U4gCYDsWdz9FrK4TG5+oOovoe8RaizW/Pfla74d81w8TxIBx8ghAsWRuEWsOEisNES8Gb8Yz3yNWWqw5WCyZW8ZjPZEAATbQ8LF9WTH0CRE7QComYcbgK6VF7IAY+sTwsX1ZYMNZz2+epN/XP3g+s7B7FWvaBubKufIK8VFX0w+4IoaU1rD2ZevJ+mxf7+4KtmflxJO/3//HpgXLMomE3sbMa6wxgEhMxDSAB5FmpWCt3VUseuv9mf/34ONNgFSVQJHp6t5IRP9JzK7YmIhzAR88orMkIt/IHurdOBHLyUCe+kOD590WcieeTTTO+wWRJAFZzko7Z8AXM44HqhvAg2dsAcRERMyKRaQMoceMx/926kjPT3HmcOwpSzzTBOyM+bQteme30uo2iNwMYIn/NMLKJKiP/M2vW/pbaYJnUBwA0U7jmccGjvytdyJm5/ys8/heBtZS5UPnz1+RKjeUVpDIGiG7CqAuCC6vAysQEF4C5BAJ7xaiXc6Yu6e/f8/oOOAF06ws/z+dBXqNYGzg5wAAAABJRU5ErkJggg==" alt=""><span data-i18n="title"></span></div>
+    <button class="tab" data-go="home"><svg class="ic" viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg><span data-i18n="navHome"></span></button>
+    <button class="tab" data-go="s2t"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 11l6-3v8l-6-3z"/></svg><span data-i18n="s2t"></span></button>
+    <button class="tab" data-go="t2s"><svg class="ic" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-7l-4 3.5V16H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M8 9.5h8M8 12.5h5"/></svg><span data-i18n="t2s"></span></button>
+  </nav>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const SCREENS = ["home", "s2t", "t2s"];
+let curScreen = "home";
+const I18N = {
+  zh: {
+    title: "手语双向翻译", subtitle: "美国手语 ⇄ 英语",
+    homeLead: "对着摄像头打手语，得到英文；或者说一句英文，让角色把它打成手语。", navHome: "首页", tagS2T: "手语 → 文字", tagT2S: "文字 → 手语", cardS2T: "录一段手语或上传视频，得到英文译文并自动朗读。", cardT2S: "输入或说出一句英文，屏幕上的角色把它打成手语。", translation: "译文", sentence: "英文句子", tryThese: "试试这些句子",
+    s2t: "检测手语", s2tSub: "手语 → 文字 → 朗读", t2s: "生成手语", t2sSub: "语音 / 文字 → 手语角色",
+    camHint: "上半身和双手入镜后，点下面的红色按钮开始录制；也可以上传一段手语视频。",
+    camOn: "开启摄像头", camOff: "关闭摄像头", recStart: "点击开始录制", recStop: "点击停止并翻译", working: "翻译中…",
+    upload: "上传视频", showPose: "显示关键点", s2tEmpty: "译文会显示在这里。", autoSpeak: "自动朗读译文",
+    mic: "🎤 语音输入", micStop: "■ 停止收听", listening: "正在听…（英语）", noSpeech: "此浏览器不支持语音输入（请用 Chrome 或 Safari）",
+    generate: "生成手语", duration: "手语速度", fast: "快", normal: "正常", slow: "慢",
+    avatarHint: "输入或说出一句英文，角色会把它打成手语。", again: "重新生成", character: "角色", skeleton: "骨架",
+    placeholder: "输入英文句子，例如：Thank you for watching.",
+    loading: "模型加载中", ready: "模型就绪", failed: "加载失败", offline: "连不上服务",
+    noCam: "无法打开摄像头：", insecure: "摄像头只在 https 或 localhost 下可用，请通过端口转发用 http://localhost 打开。",
+    frames: "帧", hands: "检测到手的帧：左 {l}% · 右 {r}%", noHands: "几乎没有检测到手，请让双手和上半身完整入镜。",
+    took: "pose 提取 {a} s · 翻译 {b} s", gen: "{f} 帧 · {d} s · 生成用时 {s} s",
+    clipWord: "有检索片段", freeWord: "模型自行生成",
+    footer: "支持英语和美国手语。翻译结果仅供演示。",
+    tooShort: "录制太短，请至少录 1 秒。"
+  },
+  en: {
+    title: "Sign ⇄ Text", subtitle: "ASL ⇄ English",
+    homeLead: "Sign to the camera and get English back, or say a sentence and watch a character sign it.", navHome: "Home", tagS2T: "SIGN → TEXT", tagT2S: "TEXT → SIGN", cardS2T: "Record your signing or upload a video. You get the English sentence, read aloud.", cardT2S: "Type or say an English sentence. A character on screen signs it.", translation: "Translation", sentence: "English sentence", tryThese: "Try one of these",
+    s2t: "Sign to text", s2tSub: "sign → text → speech", t2s: "Text to sign", t2sSub: "speech / text → signing character",
+    camHint: "Keep your upper body and both hands in view, then tap the red button to record. You can also upload a signing video.",
+    camOn: "Turn camera on", camOff: "Turn camera off", recStart: "Tap to record", recStop: "Tap to stop and translate", working: "Translating…",
+    upload: "Upload video", showPose: "Show keypoints", s2tEmpty: "The translation appears here.", autoSpeak: "Read the translation aloud",
+    mic: "🎤 Speak", micStop: "■ Stop listening", listening: "Listening… (English)", noSpeech: "Speech input is not supported in this browser (use Chrome or Safari)",
+    generate: "Sign it", duration: "Signing pace", fast: "Fast", normal: "Normal", slow: "Slow",
+    avatarHint: "Type or say an English sentence and the character signs it.", again: "Generate again", character: "Character", skeleton: "Skeleton",
+    placeholder: "Type an English sentence, e.g. Thank you for watching.",
+    loading: "Loading the model", ready: "Model ready", failed: "Loading failed", offline: "Server unreachable",
+    noCam: "Cannot open the camera: ", insecure: "The camera only works on https or localhost. Open this page as http://localhost through a forwarded port.",
+    frames: "frames", hands: "frames with a detected hand: left {l}% · right {r}%", noHands: "Almost no hand was detected. Keep both hands and your upper body in view.",
+    took: "pose extraction {a} s · translation {b} s", gen: "{f} frames · {d} s · generated in {s} s",
+    clipWord: "retrieved clip", freeWord: "generated freely",
+    footer: "Covers English and American Sign Language. Translations are a demo.",
+    tooShort: "The recording is too short; record at least 1 second."
+  }
+};
+const EXAMPLES = ["Thank you for watching.", "Hello, my name is John.", "Today I am going to show you how to cook rice.",
+                  "You want to make sure that you drink a lot of water."];
+let lang = (navigator.language || "").toLowerCase().startsWith("zh") ? "zh" : "en";
+const t = (k, v) => { let s = I18N[lang][k] ?? k; if (v) for (const [a, b] of Object.entries(v)) s = s.replace(`{${a}}`, b); return s; };
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(e => { e.textContent = t(e.dataset.i18n); });
+  $("langBtn").textContent = lang === "zh" ? "English" : "中文";
+  $("text").placeholder = t("placeholder");
+  document.title = t("title");
+  syncUI();
+}
+
+/* ---------------------------------------------------------------- joints: 69 = body 9, left 21, right 21, face 18 */
+const L0 = 9, R0 = 30, F0 = 51;
+const HAND_CHAINS = [[0, 1, 2, 3, 4], [0, 5, 6, 7, 8], [0, 9, 10, 11, 12], [0, 13, 14, 15, 16], [0, 17, 18, 19, 20]];
+const COL = { skin: "#f3c9a5", shade: "#e0ad86", line: "#6f432a", hair: "#3b2a20", hairHi: "#5f4636", shirt: "#2f5d8a",
+              shirtDark: "#234a70", collar: "#4b80b3", iris: "#4a3222", mouth: "#7a2424", lip: "#c26a5c",
+              white: "#fffdfa", blush: "#ee9b8b", back: "#f4f7fa" };
+
+function setupCanvas(cv) {
+  const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return cv.getContext("2d");
+}
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1]];
+const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k];
+const mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+const len = a => Math.hypot(a[0], a[1]);
+const dot = (a, b) => a[0] * b[0] + a[1] * b[1];
+
+function capsule(ctx, a, b, w, fill, outline, ow) {
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]);
+  if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = w + 2 * ow; ctx.stroke(); }
+  ctx.strokeStyle = fill; ctx.lineWidth = w; ctx.stroke();
+}
+function chain(ctx, pts, w, fill, outline, ow) {
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+  if (outline) { ctx.strokeStyle = outline; ctx.lineWidth = w + 2 * ow; ctx.stroke(); }
+  ctx.strokeStyle = fill; ctx.lineWidth = w; ctx.stroke();
+}
+
+/* tapered limb with round ends; an outline is the same shape drawn larger underneath */
+function limb(ctx, a, b, wa, wb, fill, outline, ow) {
+  const d = sub(b, a), l = len(d) || 1, n = [-d[1] / l, d[0] / l];
+  const shape = (ra, rb, col) => {
+    ctx.fillStyle = col; ctx.beginPath();
+    ctx.moveTo(a[0] + n[0] * ra, a[1] + n[1] * ra); ctx.lineTo(b[0] + n[0] * rb, b[1] + n[1] * rb);
+    ctx.lineTo(b[0] - n[0] * rb, b[1] - n[1] * rb); ctx.lineTo(a[0] - n[0] * ra, a[1] - n[1] * ra); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.arc(a[0], a[1], ra, 0, 2 * Math.PI); ctx.fill();
+    ctx.beginPath(); ctx.arc(b[0], b[1], rb, 0, 2 * Math.PI); ctx.fill();
+  };
+  if (outline) shape(wa / 2 + ow, wb / 2 + ow, outline);
+  shape(wa / 2, wb / 2, fill);
+}
+
+/* a hand: palm + five tapered fingers; every finger is outlined as a whole, so crossing fingers stay readable */
+function drawHand(ctx, P, o, fw, ow) {
+  ctx.beginPath();
+  [0, 1, 2, 5, 9, 13, 17].forEach((j, i) => { const p = P[o + j]; i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+  ctx.closePath(); ctx.lineJoin = "round";
+  ctx.strokeStyle = COL.line; ctx.lineWidth = fw * 0.9 + 2 * ow; ctx.stroke();
+  ctx.strokeStyle = COL.skin; ctx.lineWidth = fw * 0.9; ctx.stroke();
+  ctx.fillStyle = COL.skin; ctx.fill();
+  for (const c of [4, 3, 2, 1, 0]) {                         // little finger first, thumb on top
+    const ch = HAND_CHAINS[c].slice(1).map(j => P[o + j]);
+    const k = c === 0 ? 1.16 : c === 4 ? 0.88 : 1, w = [1.08 * fw * k, 0.98 * fw * k, 0.88 * fw * k, 0.76 * fw * k];
+    for (let i = 0; i < 3; i++) limb(ctx, ch[i], ch[i + 1], w[i] + 2 * ow, w[i + 1] + 2 * ow, COL.line);
+    for (let i = 0; i < 3; i++) limb(ctx, ch[i], ch[i + 1], w[i], w[i + 1], COL.skin);
+  }
+}
+
+/* the head is a fixed shape placed by the rig: centre, roll, and yaw / pitch that slide the features */
+function drawHead(ctx, hd, r, ow, blink) {
+  const yaw = hd[3], pitch = hd[4], open = Math.max(0, hd[5]), mw = Math.min(0.5, Math.max(0.26, hd[6] * 1.05));
+  const fx = 0.42 * yaw, fy = 0.24 * pitch, lw = ow / r;
+  ctx.save(); ctx.translate(hd[0], hd[1]); ctx.rotate(hd[2]); ctx.scale(r, r);
+  ctx.lineCap = "round"; ctx.lineJoin = "round";
+  for (const s of [-1, 1]) {                                 // ears
+    ctx.beginPath(); ctx.ellipse(s * 1.0 - 0.14 * yaw, 0.12, 0.17, 0.27, 0, 0, 2 * Math.PI);
+    ctx.fillStyle = COL.shade; ctx.fill(); ctx.strokeStyle = COL.line; ctx.lineWidth = lw; ctx.stroke();
+  }
+  const cx = 0.2 * yaw, cy = 1.45 + 0.32 * open + 0.06 * pitch;
+  ctx.beginPath(); ctx.moveTo(-1, -0.15);
+  ctx.bezierCurveTo(-1.06, -0.95, -0.62, -1.32, 0, -1.32); ctx.bezierCurveTo(0.62, -1.32, 1.06, -0.95, 1, -0.15);
+  ctx.bezierCurveTo(1.0, 0.74, 0.56 + cx, cy, cx, cy); ctx.bezierCurveTo(-0.56 + cx, cy, -1.0, 0.74, -1, -0.15);
+  ctx.closePath(); ctx.fillStyle = COL.skin; ctx.fill(); ctx.strokeStyle = COL.line; ctx.lineWidth = lw; ctx.stroke();
+  ctx.globalAlpha = 0.2; ctx.fillStyle = COL.blush;
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * 0.6 + fx, 0.52 + fy, 0.2, 0, 2 * Math.PI); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // hair: cap + side-parted fringe
+  const hx = 0.14 * yaw;
+  ctx.beginPath(); ctx.moveTo(-1.05, 0.0);
+  ctx.bezierCurveTo(-1.2, -1.05, -0.68, -1.5, 0.02, -1.5); ctx.bezierCurveTo(0.72, -1.5, 1.2, -1.05, 1.05, 0.0);
+  ctx.lineTo(0.92, -0.36); ctx.quadraticCurveTo(0.8 + hx, -0.74, 0.36 + hx, -0.8);
+  ctx.quadraticCurveTo(-0.42 + hx, -0.58, -0.9, -0.3); ctx.closePath();
+  ctx.fillStyle = COL.hair; ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-0.5, -1.2); ctx.quadraticCurveTo(0.05, -1.36, 0.6, -1.12);
+  ctx.strokeStyle = COL.hairHi; ctx.lineWidth = 0.07; ctx.stroke();
+  // brows, eyes
+  for (const s of [-1, 1]) {
+    const ex = s * 0.43 + fx, ey = -0.08 + fy;
+    ctx.beginPath(); ctx.moveTo(ex - 0.21, ey - 0.27); ctx.quadraticCurveTo(ex, ey - 0.36, ex + 0.21, ey - 0.27);
+    ctx.strokeStyle = COL.hair; ctx.lineWidth = 0.075; ctx.stroke();
+    if (blink > 0.6) {
+      ctx.beginPath(); ctx.moveTo(ex - 0.17, ey); ctx.quadraticCurveTo(ex, ey + 0.07, ex + 0.17, ey);
+      ctx.strokeStyle = COL.hair; ctx.lineWidth = 0.05; ctx.stroke(); continue;
+    }
+    const ry = 0.125 * (1 - 0.6 * blink);
+    ctx.beginPath(); ctx.ellipse(ex, ey, 0.18, ry, 0, 0, 2 * Math.PI); ctx.fillStyle = COL.white; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + 0.05 * yaw, ey + 0.01, Math.min(0.095, ry), 0, 2 * Math.PI); ctx.fillStyle = COL.iris; ctx.fill();
+    ctx.beginPath(); ctx.arc(ex + 0.05 * yaw + 0.03, ey - 0.03, 0.028, 0, 2 * Math.PI); ctx.fillStyle = COL.white; ctx.fill();
+    ctx.beginPath(); ctx.moveTo(ex - 0.19, ey - 0.02); ctx.quadraticCurveTo(ex, ey - ry * 1.45, ex + 0.19, ey - 0.02);
+    ctx.strokeStyle = COL.hair; ctx.lineWidth = 0.05; ctx.stroke();
+  }
+  // nose
+  const nx = 0.56 * yaw, ny = 0.44 + fy;
+  ctx.beginPath(); ctx.moveTo(nx - 0.09, ny); ctx.quadraticCurveTo(nx, ny + 0.09, nx + 0.09, ny);
+  ctx.strokeStyle = COL.line; ctx.lineWidth = 0.045; ctx.globalAlpha = 0.75; ctx.stroke(); ctx.globalAlpha = 1;
+  // mouth
+  const mx = 0.44 * yaw, my = 0.88 + fy * 0.8, oh = open * 0.9;
+  if (oh < 0.05) {
+    ctx.beginPath(); ctx.moveTo(mx - mw, my); ctx.quadraticCurveTo(mx, my + 0.11, mx + mw, my);
+    ctx.strokeStyle = COL.mouth; ctx.lineWidth = 0.06; ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(mx - mw, my); ctx.quadraticCurveTo(mx, my - 0.08 - oh * 0.2, mx + mw, my);
+    ctx.quadraticCurveTo(mx, my + 0.1 + oh * 1.7, mx - mw, my); ctx.closePath();
+    ctx.fillStyle = COL.mouth; ctx.fill(); ctx.strokeStyle = COL.lip; ctx.lineWidth = 0.05; ctx.stroke();
+    if (oh > 0.13) {
+      ctx.beginPath(); ctx.moveTo(mx - mw * 0.62, my - 0.01); ctx.quadraticCurveTo(mx, my + 0.02 - oh * 0.1, mx + mw * 0.62, my - 0.01);
+      ctx.quadraticCurveTo(mx, my + 0.1, mx - mw * 0.62, my - 0.01); ctx.closePath(); ctx.fillStyle = COL.white; ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+/* the character: backdrop, neck, shirt, head, then arms and hands in front */
+function drawCharacter(ctx, P, hd, K, px, bottom, blink) {
+  const S = K.S, r = K.r, ow = Math.max(1, px * 1.15);
+  const sA = P[4], sB = P[3], M = mid(sA, sB);                // image-left (signer's right) and image-right shoulder
+  ctx.beginPath(); ctx.arc(M[0], M[1] + S * 0.12, S * 1.22, 0, 2 * Math.PI); ctx.fillStyle = COL.back; ctx.fill();
+  // neck, with the shadow of the chin
+  const ca = Math.cos(hd[2]), sa = Math.sin(hd[2]), nb = [hd[0] - sa * r * 0.95, hd[1] + ca * r * 0.95];
+  ctx.beginPath(); ctx.moveTo(nb[0] - r * 0.5, nb[1]); ctx.lineTo(nb[0] + r * 0.5, nb[1]);
+  ctx.lineTo(M[0] + S * 0.2, M[1] - S * 0.02); ctx.lineTo(M[0] - S * 0.2, M[1] - S * 0.02); ctx.closePath();
+  ctx.fillStyle = COL.shade; ctx.fill();
+  // shirt
+  ctx.beginPath();
+  ctx.moveTo(sA[0] - S * 0.16, sA[1] + S * 0.1);
+  ctx.quadraticCurveTo(sA[0] - S * 0.15, sA[1] - S * 0.12, sA[0] + S * 0.02, sA[1] - S * 0.135);
+  ctx.quadraticCurveTo(M[0] - S * 0.3, M[1] - S * 0.16, M[0] - S * 0.2, M[1] - S * 0.235);
+  ctx.quadraticCurveTo(M[0], M[1] + S * 0.06, M[0] + S * 0.2, M[1] - S * 0.235);
+  ctx.quadraticCurveTo(M[0] + S * 0.3, M[1] - S * 0.16, sB[0] - S * 0.02, sB[1] - S * 0.135);
+  ctx.quadraticCurveTo(sB[0] + S * 0.15, sB[1] - S * 0.12, sB[0] + S * 0.16, sB[1] + S * 0.1);
+  ctx.bezierCurveTo(sB[0] + S * 0.1, sB[1] + S * 0.7, M[0] + S * 0.5, M[1] + S * 1.0, M[0] + S * 0.5, bottom);
+  ctx.lineTo(M[0] - S * 0.5, bottom);
+  ctx.bezierCurveTo(M[0] - S * 0.5, M[1] + S * 1.0, sA[0] - S * 0.1, sA[1] + S * 0.7, sA[0] - S * 0.16, sA[1] + S * 0.1);
+  ctx.closePath(); ctx.fillStyle = COL.shirt; ctx.fill();
+  ctx.lineJoin = "round"; ctx.strokeStyle = COL.shirtDark; ctx.lineWidth = ow; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(M[0] - S * 0.2, M[1] - S * 0.235);
+  ctx.quadraticCurveTo(M[0], M[1] + S * 0.06, M[0] + S * 0.2, M[1] - S * 0.235);
+  ctx.strokeStyle = COL.collar; ctx.lineWidth = S * 0.04; ctx.lineCap = "round"; ctx.stroke();
+
+  drawHead(ctx, hd, r, ow, blink);
+
+  const fw = K.palm * 0.25;
+  for (const [sh, el, wr, o] of [[4, 6, 8, R0], [3, 5, 7, L0]]) {
+    limb(ctx, P[sh], P[el], S * 0.25, S * 0.2, COL.shirt, COL.shirtDark, ow);
+    const cuff = add(P[el], sub(P[wr], P[el]), 0.82), band = add(P[el], sub(P[wr], P[el]), 0.9);
+    limb(ctx, band, P[wr], S * 0.125, S * 0.115, COL.skin, COL.line, ow);
+    limb(ctx, P[el], cuff, S * 0.195, S * 0.15, COL.shirt, COL.shirtDark, ow);
+    limb(ctx, cuff, band, S * 0.155, S * 0.15, COL.collar, COL.shirtDark, ow);
+    ctx.beginPath(); ctx.arc(P[el][0], P[el][1], S * 0.098, 0, 2 * Math.PI); ctx.fillStyle = COL.shirt; ctx.fill();
+    drawHand(ctx, P, o, fw, ow);
+  }
+}
+
+function drawSkeleton(ctx, P, px, conf) {
+  const ok = i => !conf || conf[i] > 0.3;
+  const seg = (a, b, c, w) => { if (!ok(a) || !ok(b)) return; ctx.beginPath(); ctx.moveTo(P[a][0], P[a][1]); ctx.lineTo(P[b][0], P[b][1]); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.stroke(); };
+  for (const [a, b] of [[3, 4], [3, 5], [5, 7], [4, 6], [6, 8]]) seg(a, b, conf ? "#ffffff" : "#3c4352", 3 * px);
+  for (const [o, c] of [[L0, "#1c9c8c"], [R0, "#e07b1a"]])
+    for (const ch of HAND_CHAINS) for (let i = 1; i < ch.length; i++) seg(o + ch[i - 1], o + ch[i], c, 2 * px);
+  for (let i = 0; i < 8; i++) seg(F0 + i, F0 + i + 1, conf ? "#9fd0ff" : "#7a8497", 1.5 * px);
+  for (let i = 0; i < 8; i++) seg(F0 + 9 + i, F0 + 9 + (i + 1) % 8, "#d9534f", 1.5 * px);
+  for (const i of [0, 1, 2]) if (ok(i)) { ctx.beginPath(); ctx.arc(P[i][0], P[i][1], 3 * px, 0, 2 * Math.PI); ctx.fillStyle = conf ? "#ffffff" : "#3c4352"; ctx.fill(); }
+}
+
+/* ---------------------------------------------------------------- avatar player */
+const player = { data: null, t: 0, last: 0, playing: false, mode: "char", view: null, hold: 0 };
+const HAND_SCALE = 1.12;        // hands drawn slightly larger around the wrist, for legibility
+function setClip(d) {
+  const a = d.anim, J = a.joints;
+  let cx = 0, sy = 0, headTop = 1e9;
+  for (const f of J) { cx += (f[3][0] + f[4][0]) / 2; sy += (f[3][1] + f[4][1]) / 2; }
+  cx /= J.length; sy /= J.length;
+  for (const h of a.head) headTop = Math.min(headTop, h[1] - 1.55 * a.r);
+  const top = Math.min(headTop - 0.08 * a.S, d.bbox[1] - 0.06), bot = Math.max(sy + 1.55 * a.S, d.bbox[3] + 0.05);
+  const half = Math.max(1.25 * a.S, cx - d.bbox[0] + 0.08, d.bbox[2] - cx + 0.08);
+  player.data = d; player.view = { cx, top, bot, half };
+  player.t = 0; player.hold = 0; player.playing = true; player.last = performance.now();
+  $("avatarHint").style.display = "none";
+  $("playBtn").disabled = false; $("againBtn").disabled = false; syncUI();
+}
+/* Catmull-Rom through the 24 fps frames, so the motion stays smooth at the display's refresh rate */
+function sample(F, tt, m) {
+  const n = F.length, i = Math.max(0, Math.min(Math.floor(tt), n - 1)), u = Math.max(0, Math.min(1, tt - i));
+  const f0 = F[Math.max(i - 1, 0)], f1 = F[i], f2 = F[Math.min(i + 1, n - 1)], f3 = F[Math.min(i + 2, n - 1)];
+  const cr = (a, b, c, e) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - e) * u * u + (3 * b - a - 3 * c + e) * u * u * u);
+  return m ? f1.map((p, j) => p.map((_, k) => cr(f0[j][k], f1[j][k], f2[j][k], f3[j][k]))) : f1.map((_, k) => cr(f0[k], f1[k], f2[k], f3[k]));
+}
+function blinkAt(sec) { const p = sec % 3.7; return p < 0.16 ? 1 - Math.abs(p - 0.08) / 0.08 : 0; }
+function renderAvatar(now) {
+  requestAnimationFrame(renderAvatar);
+  const d = player.data; if (!d) return;
+  if (curScreen !== "t2s") { player.last = now; return; }       // nothing to draw while another screen is up
+  const dt = Math.min(0.1, (now - player.last) / 1000); player.last = now;
+  const a = d.anim, n = a.joints.length;
+  if (player.playing) {
+    if (player.t >= n - 1) { player.hold += dt; if (player.hold > 0.5) { player.t = 0; player.hold = 0; } }
+    else player.t = Math.min(n - 1, player.t + dt * d.fps * parseFloat($("speed").value));
+  }
+  const cv = $("avatar"), ctx = setupCanvas(cv), v = player.view;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const sc = Math.min(cv.width / (2 * v.half), cv.height / (v.bot - v.top));
+  const ox = cv.width / 2 - v.cx * sc, oy = cv.height - v.bot * sc;       // the figure stands on the bottom edge
+  const px = cv.width / 520, map = p => [p[0] * sc + ox, p[1] * sc + oy];
+  if (player.mode === "char") {
+    const P = sample(a.joints, player.t, true).map(map);
+    for (const [w, o] of [[7, L0], [8, R0]]) for (let j = 1; j < 21; j++) P[o + j] = add(P[w], sub(P[o + j], P[w]), HAND_SCALE);
+    const h = sample(a.head, player.t, false);
+    drawCharacter(ctx, P, [h[0] * sc + ox, h[1] * sc + oy, h[2], h[3], h[4], h[5], h[6]],
+                  { S: a.S * sc, r: a.r * sc, palm: a.palm * sc * HAND_SCALE }, px, cv.height + 40, blinkAt(now / 1000));
+  } else {                       // the model's raw keypoints, without the rest pose and the smoothing
+    const tr = Math.max(0, Math.min(d.joints.length - 1, player.t - a.lead));
+    drawSkeleton(ctx, sample(d.joints, tr, true).map(map), px * 1.4, null);
+  }
+  ctx.fillStyle = "rgba(178,86,0,.18)"; ctx.fillRect(0, cv.height - 4 * px, cv.width, 4 * px);
+  ctx.fillStyle = "#b25600"; ctx.fillRect(0, cv.height - 4 * px, cv.width * player.t / Math.max(1, n - 1), 4 * px);
+}
+requestAnimationFrame(renderAvatar);
+
+/* ---------------------------------------------------------------- text -> sign */
+let genBusy = false;
+async function generate() {
+  const text = $("text").value.trim();
+  if (!text || genBusy) return;
+  genBusy = true; syncUI(); setMeta("t2sMeta", "");
+  try {
+    const r = await fetch("api/text2sign", { method: "POST", headers: { "Content-Type": "application/json" },
+                                              body: JSON.stringify({ text, speed: parseFloat($("pace").value) }) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    setClip(d);
+    const w = $("words"); w.textContent = "";
+    for (const x of d.words) {
+      const c = document.createElement("span"); c.className = "chip" + (x.clip ? " clip" : "");
+      c.textContent = x.word; c.title = x.clip ? `${t("clipWord")} · ${x.source}` : t("freeWord"); w.appendChild(c);
+    }
+    setMeta("t2sMeta", t("gen", { f: d.frames, d: (d.frames / d.fps).toFixed(1), s: d.seconds }));
+  } catch (e) { setMeta("t2sMeta", String(e.message || e), "err"); }
+  genBusy = false; syncUI();
+}
+$("genBtn").onclick = generate; $("againBtn").onclick = generate;
+$("text").addEventListener("keydown", e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) generate(); });
+$("playBtn").onclick = () => { player.playing = !player.playing; player.last = performance.now(); syncUI(); };
+$("viewChar").onclick = () => { player.mode = "char"; syncUI(); };
+$("viewSkel").onclick = () => { player.mode = "skel"; syncUI(); };
+for (const s of EXAMPLES) {
+  const b = document.createElement("button"); b.className = "ex small"; b.textContent = s;
+  b.onclick = () => { $("text").value = s; generate(); }; $("examples").appendChild(b);
+}
+
+/* voice input (browser speech recognition, English) */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+$("micBtn").onclick = () => {
+  if (!SR) return;
+  if (listening) { rec.stop(); return; }
+  rec = new SR(); rec.lang = "en-US"; rec.interimResults = true; rec.continuous = false;
+  let final = "";
+  rec.onresult = e => {
+    let s = "";
+    for (let i = 0; i < e.results.length; i++) { s += e.results[i][0].transcript; if (e.results[i].isFinal) final = s; }
+    $("text").value = s.trim();
+  };
+  rec.onerror = e => setMeta("t2sMeta", "speech: " + e.error, "err");
+  rec.onend = () => { listening = false; syncUI(); if (final.trim()) { $("text").value = final.trim(); generate(); } };
+  try { rec.start(); listening = true; setMeta("t2sMeta", t("listening")); } catch (e) { setMeta("t2sMeta", String(e), "err"); }
+  syncUI();
+};
+
+/* ---------------------------------------------------------------- sign -> text */
+const cam = { stream: null, recorder: null, chunks: [], t0: 0, timer: 0, busy: false, review: null, url: null };
+function speak(text) {
+  if (!window.speechSynthesis || !text) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text); u.lang = "en-US";
+  const v = speechSynthesis.getVoices().find(v => v.lang === "en-US" && v.localService) || speechSynthesis.getVoices().find(v => v.lang.startsWith("en"));
+  if (v) u.voice = v;
+  speechSynthesis.speak(u);
+}
+if (window.speechSynthesis) speechSynthesis.getVoices();
+$("speakBtn").onclick = () => speak($("s2tText").dataset.text || "");
+
+function setMeta(id, text, cls) { const e = $(id); e.textContent = text; e.className = "meta" + (cls ? " " + cls : ""); }
+function liveView() {
+  const v = $("video");
+  if (cam.url) { URL.revokeObjectURL(cam.url); cam.url = null; }
+  cam.review = null; v.removeAttribute("src"); v.loop = false;
+  v.srcObject = cam.stream; v.classList.toggle("mirror", !!cam.stream); $("overlay").classList.toggle("mirror", !!cam.stream);
+  if (cam.stream) v.play().catch(() => {});
+  $("camHint").style.display = cam.stream ? "none" : "";
+}
+async function toggleCam() {
+  if (cam.stream) { cam.stream.getTracks().forEach(x => x.stop()); cam.stream = null; liveView(); syncUI(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setMeta("s2tMeta", t("insecure"), "err"); return; }
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({ audio: false,
+      video: { width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30 }, facingMode: "user" } });
+    setMeta("s2tMeta", ""); liveView();
+  } catch (e) { setMeta("s2tMeta", t("noCam") + (e.message || e.name), "err"); }
+  syncUI();
+}
+$("camBtn").onclick = toggleCam;
+
+function startRec() {
+  liveView();
+  const type = ["video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm", "video/mp4"].find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  cam.chunks = [];
+  cam.recorder = new MediaRecorder(cam.stream, { mimeType: type, videoBitsPerSecond: 4000000 });
+  cam.recorder.ondataavailable = e => { if (e.data.size) cam.chunks.push(e.data); };
+  cam.recorder.onstop = () => {
+    const ms = performance.now() - cam.t0; clearInterval(cam.timer); $("recBadge").classList.remove("on");
+    const blob = new Blob(cam.chunks, { type: cam.recorder.mimeType || type }); cam.recorder = null;
+    if (cam.discard) { cam.discard = false; syncUI(); return; }          // the screen was left mid-recording
+    if (ms < 1000) { setMeta("s2tMeta", t("tooShort"), "warn"); syncUI(); return; }
+    sendVideo(blob, ms, true);
+  };
+  cam.recorder.start(250); cam.t0 = performance.now();
+  $("recBadge").classList.add("on");
+  cam.timer = setInterval(() => { $("recTime").textContent = ((performance.now() - cam.t0) / 1000).toFixed(1) + " s";
+                                  if (performance.now() - cam.t0 > 58000) cam.recorder && cam.recorder.stop(); }, 100);
+  syncUI();
+}
+$("recBtn").onclick = () => { if (cam.recorder) cam.recorder.stop(); else if (cam.stream && !cam.busy) startRec(); };
+$("file").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) sendVideo(f, 0, false); };
+$("uploadLabel").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") $("file").click(); });
+
+async function sendVideo(blob, ms, mirrored) {
+  cam.busy = true; syncUI(); setMeta("s2tMeta", "");
+  // replay the clip while the server works
+  const v = $("video");
+  if (cam.url) URL.revokeObjectURL(cam.url);
+  cam.url = URL.createObjectURL(blob); cam.review = null;
+  v.srcObject = null; v.src = cam.url; v.loop = true; v.muted = true;
+  v.classList.toggle("mirror", mirrored); $("overlay").classList.toggle("mirror", mirrored);
+  $("camHint").style.display = "none"; v.play().catch(() => {});
+  try {
+    const r = await fetch("api/sign2text?dur=" + (ms / 1000).toFixed(3), { method: "POST", body: blob,
+                          headers: { "Content-Type": blob.type || "video/webm" } });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    const p = $("s2tText"); p.textContent = d.text || "—"; p.classList.remove("empty"); p.dataset.text = d.text || "";
+    p.removeAttribute("data-i18n"); $("speakBtn").disabled = !d.text;
+    cam.review = d;
+    const few = Math.max(d.left_hand, d.right_hand) < 0.15;
+    setMeta("s2tMeta", (few ? t("noHands") + " " : "") + `${d.frames} ${t("frames")} · ` +
+            t("hands", { l: Math.round(d.left_hand * 100), r: Math.round(d.right_hand * 100) }) + " · " +
+            t("took", { a: d.pose_seconds, b: d.translate_seconds }), few ? "warn" : "");
+    if ($("autoSpeak").checked) speak(d.text);
+  } catch (e) { setMeta("s2tMeta", String(e.message || e), "err"); }
+  cam.busy = false; syncUI();
+}
+
+function renderOverlay() {
+  requestAnimationFrame(renderOverlay);
+  if (curScreen !== "s2t") return;
+  const cv = $("overlay"), ctx = setupCanvas(cv), v = $("video"), d = cam.review;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  if (!d || !$("showPose").checked || !v.videoWidth) return;
+  const sc = Math.min(cv.width / v.videoWidth, cv.height / v.videoHeight);
+  const w = v.videoWidth * sc, h = v.videoHeight * sc, ox = (cv.width - w) / 2, oy = (cv.height - h) / 2;
+  const i = Math.max(0, Math.min(d.overlay.length - 1, Math.round(v.currentTime * d.overlay_fps)));
+  const f = d.overlay[i];
+  drawSkeleton(ctx, f.map(p => [ox + p[0] * w, oy + p[1] * h]), cv.width / 640, f.map(p => p[2]));
+}
+requestAnimationFrame(renderOverlay);
+
+/* ---------------------------------------------------------------- status + buttons */
+let server = { ready: false, stage: "", error: null, offline: false };
+function syncUI() {
+  const st = $("status");
+  st.className = "pill" + (server.ready ? " ready" : (server.error || server.offline) ? " failed" : "");
+  $("statusText").textContent = server.offline ? t("offline") : server.ready ? t("ready")
+    : server.error ? t("failed") + ": " + server.error : t("loading") + (server.stage ? " · " + server.stage : "");
+  $("camBtn").textContent = cam.stream ? t("camOff") : t("camOn");
+  const recBtn = $("recBtn");
+  recBtn.disabled = !server.ready || cam.busy || !cam.stream;
+  recBtn.classList.toggle("busy", cam.busy); recBtn.classList.toggle("recording", !!cam.recorder);
+  $("recLabel").textContent = cam.busy ? t("working") : cam.recorder ? t("recStop") : t("recStart");
+  $("genBtn").disabled = !server.ready || genBusy; $("genBtn").classList.toggle("busy", genBusy);
+  $("againBtn").disabled = !server.ready || genBusy || !player.data;
+  $("micBtn").disabled = !SR; $("micBtn").title = SR ? "" : t("noSpeech");
+  $("micLabel").textContent = listening ? t("micStop") : t("mic"); $("micBtn").classList.toggle("on", listening);
+  $("playBtn").textContent = player.playing ? "⏸" : "▶";
+  $("viewChar").classList.toggle("on", player.mode === "char"); $("viewSkel").classList.toggle("on", player.mode === "skel");
+  $("barTitle").textContent = t(curScreen === "home" ? "title" : curScreen);
+  $("backBtn").hidden = curScreen === "home";
+  document.querySelectorAll(".tab").forEach(b => {
+    const on = b.dataset.go === curScreen; b.classList.toggle("current", on);
+    if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
+}
+
+/* ---------------------------------------------------------------- screens: home, sign -> text, text -> sign */
+function leaveS2T() {            // the camera belongs to its screen: leaving turns it off and drops a recording in progress
+  if (cam.recorder) { cam.discard = true; cam.recorder.stop(); }
+  if (cam.stream) { cam.stream.getTracks().forEach(x => x.stop()); cam.stream = null; if (!cam.url) liveView(); }
+}
+function show(name) {
+  if (!SCREENS.includes(name)) name = "home";
+  if (curScreen === "s2t" && name !== "s2t") leaveS2T();
+  curScreen = name;
+  for (const s of SCREENS) $("screen-" + s).classList.toggle("active", s === name);
+  document.querySelector("main").scrollTop = 0;
+  if (name === "s2t" && !cam.stream && !cam.busy && !cam.url) toggleCam();
+  syncUI();
+}
+function go(name) { if (location.hash.slice(1) === name) show(name); else location.hash = name; }
+document.querySelectorAll("[data-go]").forEach(b => { b.onclick = () => go(b.dataset.go); });
+$("backBtn").onclick = () => go("home");
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+async function poll() {
+  try {
+    const r = await fetch("api/health"); const d = await r.json();
+    server = { ...d, offline: false };
+  } catch (e) { server = { ready: false, stage: "", error: null, offline: true }; }
+  syncUI();
+  setTimeout(poll, server.ready ? 15000 : 2000);
+}
+$("langBtn").onclick = () => { lang = lang === "zh" ? "en" : "zh"; applyLang(); };
+applyLang(); show(location.hash.slice(1)); poll();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (window.__DEMO__) {           // test hook: a clip inlined into the page, shown at a fixed moment
+  curScreen = "t2s"; setClip(window.__DEMO__); player.playing = false; player.t = (window.__DEMO_T__ || 0.5) * (window.__DEMO__.anim.joints.length - 1);
+  if (window.__DEMO_MODE__) player.mode = window.__DEMO_MODE__; syncUI();
+}
+</script>
+</body>
+</html>

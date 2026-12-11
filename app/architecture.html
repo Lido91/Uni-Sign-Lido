@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign translation app architecture</title>
+<meta name="claude:search" content="Software architecture of a two-way sign language translation web app. A three-lane diagram shows the browser, the server process and the weights on disk, with two colors tracing the sign-to-text and text-to-sign data flows. Below it are step-by-step tables for both flows, a module list and the HTTP API. Also a system diagram, module diagram or data-flow diagram.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* layout idea: an engineering sheet. One wide figure first, then reference tables; two hues only, one per direction. */
+  :root {
+    --bg: #eef1f4; --panel: #ffffff; --tint: #dde7f3; --ink: #18222e; --muted: #566475; --line: #c3ccd6;
+    --s2t: #0d7a74; --t2s: #b25600;
+    --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", "SF Mono", Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #11161c; --panel: #1a2129; --tint: #22344a; --ink: #e5eaf0; --muted: #97a5b4; --line: #384552;
+      --s2t: #51c9bf; --t2s: #f0a34c; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #11161c; --panel: #1a2129; --tint: #22344a; --ink: #e5eaf0; --muted: #97a5b4; --line: #384552;
+    --s2t: #51c9bf; --t2s: #f0a34c; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--sans); }
+  main { max-width: 1180px; margin: 0 auto; padding: 36px 20px 56px; display: flex; flex-direction: column; gap: 34px; }
+  header { display: flex; flex-direction: column; gap: 10px; }
+  h1 { font-size: 30px; line-height: 1.2; font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -.2px; }
+  h2 { font-size: 19px; font-weight: 600; margin: 0 0 10px; text-wrap: balance; }
+  p { margin: 0; max-width: 68ch; }
+  .lede { font-size: 17px; color: var(--muted); max-width: 64ch; }
+  code, .mono { font-family: var(--mono); font-size: .9em; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 6px; }
+  .fact { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+  .fact b { display: block; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fact span { color: var(--muted); font-size: 13.5px; }
+  figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  .scroll { overflow-x: auto; padding: 14px 14px 4px; }
+  figure svg { display: block; min-width: 1040px; width: 100%; height: auto; font-family: var(--sans); }
+  figcaption { padding: 10px 16px 14px; color: var(--muted); font-size: 13.5px; border-top: 1px solid var(--line); }
+  /* figure marks */
+  .lane { fill: var(--bg); stroke: var(--line); }
+  .box { fill: var(--panel); stroke: var(--ink); stroke-width: 1.1; }
+  .mbox { fill: var(--tint); stroke: var(--ink); stroke-width: 1.1; }
+  .asset { fill: var(--panel); stroke: var(--line); }
+  .t { fill: var(--ink); font-size: 12.5px; font-weight: 600; }
+  .s { fill: var(--muted); font-size: 10.5px; }
+  .k { fill: var(--ink); font-size: 9.8px; font-family: var(--mono); }
+  .lt { fill: var(--muted); font-size: 11px; font-weight: 600; letter-spacing: .4px; }
+  .fa { stroke: var(--s2t); stroke-width: 2; fill: none; } .fb { stroke: var(--t2s); stroke-width: 2; fill: none; }
+  .ha { fill: var(--s2t); } .hb { fill: var(--t2s); }
+  .la { fill: var(--s2t); font-size: 10.5px; font-weight: 600; } .lb { fill: var(--t2s); font-size: 10.5px; font-weight: 600; }
+  .split { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 3; }
+  /* tables */
+  .tw { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; min-width: 680px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .4px; white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.n { font-variant-numeric: tabular-nums; color: var(--muted); width: 34px; }
+  td.w { white-space: nowrap; }
+  .flow h2 { display: flex; align-items: center; gap: 10px; }
+  .bar { width: 26px; height: 4px; border-radius: 2px; flex: none; }
+  .bar.a { background: var(--s2t); } .bar.b { background: var(--t2s); }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 26px; }
+  .cols .tw table { min-width: 460px; }
+  ul { margin: 0; padding-left: 20px; max-width: 72ch; }
+  li + li { margin-top: 6px; }
+  footer { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Sign translation app architecture</h1>
+    <p class="lede">One web page, one server process, one model checkpoint. Reading signs and producing signs share the same mT5 encoder; the two directions differ only in which end the data enters and which end it leaves.</p>
+    <div class="facts">
+      <div class="fact"><b>1 process</b><span>Python standard-library HTTP server, no extra dependencies</span></div>
+      <div class="fact"><b>1 GPU · about 5 GB</b><span>Loads in about 25 s, then computes only when a request arrives</span></div>
+      <div class="fact"><b>Sign → text in 2–3 s</b><span>For a 4-second clip, keypoint extraction included</span></div>
+      <div class="fact"><b>Text → sign in 1.5–2 s</b><span>For sentences of 4 to 11 words</span></div>
+    </div>
+  </header>
+
+  <section>
+    <h2>System overview</h2>
+    <figure>
+      <div class="scroll">
+      <svg viewBox="0 0 1280 700" role="img" aria-label="Three-lane architecture diagram. The browser reaches the server process through an SSH tunnel. The sign-to-text flow passes through keypoint extraction, the SHuBERT encoder and the shared mT5. The text-to-sign flow passes through retrieval, the shared mT5 encoder, the MoMADiff head, the KL-VAE decoder and motion post-processing. The right lane lists the weights and the retrieval bank loaded at start-up.">
+        <defs>
+          <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ha" d="M0 0 L10 5 L0 10 z"/></marker>
+          <marker id="arr-b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="hb" d="M0 0 L10 5 L0 10 z"/></marker>
+        </defs>
+
+        <!-- legend -->
+        <line class="fa" x1="16" y1="20" x2="52" y2="20" marker-end="url(#arr-a)"/><text class="s" x="60" y="24">Sign → text</text>
+        <line class="fb" x1="150" y1="20" x2="186" y2="20" marker-end="url(#arr-b)"/><text class="s" x="194" y="24">Text → sign</text>
+        <rect class="mbox" x="284" y="12" width="22" height="16" rx="2"/><text class="s" x="314" y="24">Modules inside the one checkpoint</text>
+
+        <!-- lanes -->
+        <rect class="lane" x="16" y="44" width="240" height="640" rx="4"/>
+        <text class="lt" x="28" y="68">BROWSER · app/index.html</text>
+        <rect class="lane" x="300" y="44" width="748" height="640" rx="4"/>
+        <text class="lt" x="316" y="68">SERVER PROCESS · app/server.py</text>
+        <text class="s" x="1036" y="68" text-anchor="end">GPU_LOCK: both directions queue for one GPU</text>
+        <rect class="lane" x="1068" y="44" width="196" height="640" rx="4"/>
+        <text class="lt" x="1080" y="68">DISK · loaded at start</text>
+        <text class="s" transform="translate(282 420) rotate(-90)" text-anchor="middle">SSH tunnel · localhost:7860</text>
+
+        <!-- browser -->
+        <rect class="box" x="32" y="110" width="208" height="80" rx="3"/>
+        <text class="t" x="44" y="136">Camera recording / upload</text>
+        <text class="s" x="44" y="155">MediaRecorder · file picker</text>
+        <text class="s" x="44" y="171">replay shows detected keypoints</text>
+        <rect class="box" x="32" y="290" width="208" height="80" rx="3"/>
+        <text class="t" x="44" y="316">Translation + read aloud</text>
+        <text class="s" x="44" y="335">speechSynthesis</text>
+        <text class="s" x="44" y="351">browser only, no server call</text>
+        <rect class="box" x="32" y="470" width="208" height="80" rx="3"/>
+        <text class="t" x="44" y="496">Text box + voice input</text>
+        <text class="s" x="44" y="515">SpeechRecognition</text>
+        <text class="s" x="44" y="531">browser only, no server call</text>
+        <rect class="box" x="32" y="580" width="208" height="80" rx="3"/>
+        <text class="t" x="44" y="606">Character / skeleton</text>
+        <text class="s" x="44" y="625">24 fps keypoints, interpolated</text>
+        <text class="s" x="44" y="641">skeleton = raw model output</text>
+
+        <!-- HTTP layer -->
+        <rect class="box" x="316" y="96" width="132" height="572" rx="3"/>
+        <text class="t" x="328" y="116">HTTP layer</text>
+        <text class="k" x="328" y="145">POST</text><text class="k" x="328" y="158">/api/sign2text</text>
+        <text class="k" x="328" y="236">GET /</text><text class="k" x="328" y="249">GET /api/health</text>
+        <text class="k" x="328" y="505">POST</text><text class="k" x="328" y="518">/api/text2sign</text>
+        <text class="s" x="328" y="570">stdlib http.server</text>
+        <text class="s" x="328" y="585">model loads in</text>
+        <text class="s" x="328" y="599">a background thread</text>
+
+        <!-- sign -> text row -->
+        <rect class="box" x="488" y="110" width="160" height="80" rx="3"/>
+        <text class="t" x="500" y="136">PoseExtractor</text>
+        <text class="s" x="500" y="155">YOLOX detector + RTMPose</text>
+        <text class="s" x="500" y="171">133 points · 24 fps</text>
+        <rect class="mbox" x="688" y="110" width="180" height="80" rx="3"/>
+        <text class="t" x="700" y="136">SHuBERT encoder</text>
+        <text class="s" x="700" y="155">body 14-D + each hand 42-D</text>
+        <text class="s" x="700" y="171">≤ 256 frames → 768-D each</text>
+
+        <!-- shared mT5 -->
+        <text class="t" x="708" y="281" text-anchor="middle">Shared mT5-base</text>
+        <rect class="mbox" x="568" y="290" width="280" height="80" rx="3"/>
+        <line class="split" x1="708" y1="290" x2="708" y2="370"/>
+        <text class="t" x="580" y="316">decoder</text>
+        <text class="s" x="580" y="335">English out · beam 4</text>
+        <text class="t" x="836" y="316" text-anchor="end">encoder</text>
+        <text class="s" x="836" y="335" text-anchor="end">both directions</text>
+        <line class="fa" x1="724" y1="353" x2="692" y2="353" marker-end="url(#arr-a)"/>
+
+        <!-- text -> sign row -->
+        <rect class="box" x="468" y="470" width="162" height="80" rx="3"/>
+        <text class="t" x="480" y="496">Retrieval + length</text>
+        <text class="s" x="480" y="515">word clips as latents</text>
+        <text class="s" x="480" y="531">frames from word count</text>
+        <rect class="mbox" x="740" y="470" width="140" height="80" rx="3"/>
+        <text class="t" x="752" y="496">MoMADiff head</text>
+        <text class="s" x="752" y="515">16 layers · 9 rounds</text>
+        <text class="s" x="752" y="531">100 steps · CFG 3</text>
+        <rect class="mbox" x="908" y="470" width="124" height="80" rx="3"/>
+        <text class="t" x="920" y="496">KL-VAE decoder</text>
+        <text class="s" x="920" y="515">latent → 4 frames</text>
+        <text class="s" x="920" y="531">138-D = 69 points</text>
+        <rect class="box" x="740" y="590" width="292" height="60" rx="3"/>
+        <text class="t" x="752" y="614">polish_motion · character view only</text>
+        <text class="s" x="752" y="633">fixed body size · steady holds · rest pose</text>
+
+        <!-- flows: sign -> text -->
+        <line class="fa" x1="240" y1="150" x2="315" y2="150" marker-end="url(#arr-a)"/><text class="la" x="278" y="142" text-anchor="middle">video</text>
+        <line class="fa" x1="448" y1="150" x2="487" y2="150" marker-end="url(#arr-a)"/>
+        <line class="fa" x1="648" y1="150" x2="687" y2="150" marker-end="url(#arr-a)"/>
+        <line class="fa" x1="778" y1="190" x2="778" y2="289" marker-end="url(#arr-a)"/><text class="la" x="786" y="244">pose features</text>
+        <line class="fa" x1="568" y1="330" x2="449" y2="330" marker-end="url(#arr-a)"/><text class="la" x="508" y="322" text-anchor="middle">English sentence</text>
+        <line class="fa" x1="316" y1="330" x2="241" y2="330" marker-end="url(#arr-a)"/><text class="la" x="278" y="322" text-anchor="middle">JSON</text>
+
+        <!-- flows: text -> sign -->
+        <line class="fb" x1="240" y1="510" x2="315" y2="510" marker-end="url(#arr-b)"/><text class="lb" x="278" y="502" text-anchor="middle">sentence</text>
+        <line class="fb" x1="448" y1="510" x2="467" y2="510" marker-end="url(#arr-b)"/>
+        <polyline class="fb" points="448,420 730,420 730,371" marker-end="url(#arr-b)"/><text class="lb" x="560" y="412" text-anchor="middle">prompt + sentence</text>
+        <line class="fb" x1="810" y1="370" x2="810" y2="469" marker-end="url(#arr-b)"/><text class="lb" x="818" y="428">text features</text>
+        <line class="fb" x1="630" y1="510" x2="739" y2="510" marker-end="url(#arr-b)"/><text class="lb" x="685" y="502" text-anchor="middle">retrieved clips</text>
+        <line class="fb" x1="880" y1="510" x2="907" y2="510" marker-end="url(#arr-b)"/>
+        <line class="fb" x1="970" y1="550" x2="970" y2="589" marker-end="url(#arr-b)"/>
+        <line class="fb" x1="740" y1="620" x2="449" y2="620" marker-end="url(#arr-b)"/><text class="lb" x="594" y="612" text-anchor="middle">raw keypoints + character animation</text>
+        <line class="fb" x1="316" y1="620" x2="241" y2="620" marker-end="url(#arr-b)"/><text class="lb" x="278" y="612" text-anchor="middle">JSON</text>
+
+        <!-- assets -->
+        <rect class="asset" x="1080" y="110" width="172" height="58" rx="3"/>
+        <text class="t" x="1092" y="133">RTMPose + YOLOX</text><text class="s" x="1092" y="152">ONNX · for PoseExtractor</text>
+        <rect class="asset" x="1080" y="200" width="172" height="58" rx="3"/>
+        <text class="t" x="1092" y="223">Unified checkpoint</text><text class="s" x="1092" y="242">checkpoint_24.pth · 3.2 GB</text>
+        <rect class="asset" x="1080" y="290" width="172" height="58" rx="3"/>
+        <text class="t" x="1092" y="313">mT5-base</text><text class="s" x="1092" y="332">tokenizer + architecture</text>
+        <rect class="asset" x="1080" y="380" width="172" height="58" rx="3"/>
+        <text class="t" x="1092" y="403">Retrieval bank</text><text class="s" x="1092" y="422">3,257 words · 18,631 clips</text>
+        <rect class="asset" x="1080" y="470" width="172" height="58" rx="3"/>
+        <text class="t" x="1092" y="493">KL-VAE weights</text><text class="s" x="1092" y="512">frozen, decoder only</text>
+        <text class="s" x="1080" y="566">All loaded once at start-up;</text>
+        <text class="s" x="1080" y="582">no disk reads per request.</text>
+      </svg>
+      </div>
+      <figcaption>Teal is sign → text, orange is text → sign. The two flows meet only at the shared mT5 encoder: it reads pose features when translating and the English sentence when generating. Speech recognition and read-aloud run in the browser, so the server only exchanges video, text and keypoints.</figcaption>
+    </figure>
+  </section>
+
+  <section class="cols">
+    <div class="flow">
+      <h2><span class="bar a"></span>Sign → text, step by step</h2>
+      <div class="tw"><table>
+        <thead><tr><th>#</th><th>What happens</th><th>Data</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td>The browser records the camera, or takes a video file, and POSTs the bytes unchanged.</td><td>webm / mp4</td></tr>
+          <tr><td class="n">2</td><td>The server decodes the video and resamples it by time to 24 fps. 86% of the training clips are 24 fps.</td><td>T frames</td></tr>
+          <tr><td class="n">3</td><td>YOLOX finds the person and RTMPose estimates whole-body keypoints.</td><td>T × 133 points + confidence</td></tr>
+          <tr><td class="n">4</td><td>Coordinates are converted to the training convention. Body joints are taken relative to the nose and each hand relative to its wrist, in shoulder-width units.</td><td>3 streams, at most 256 frames</td></tr>
+          <tr><td class="n">5</td><td>The SHuBERT encoder turns each frame into a vector, and a linear layer maps it to mT5's width.</td><td>T × 768</td></tr>
+          <tr><td class="n">6</td><td>mT5 reads the translation prompt followed by the pose features and writes English with beam search.</td><td>One English sentence</td></tr>
+          <tr><td class="n">7</td><td>The browser shows the translation, reads it aloud, and draws the keypoints over the replay.</td><td>JSON</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+    <div class="flow">
+      <h2><span class="bar b"></span>Text → sign, step by step</h2>
+      <div class="tw"><table>
+        <thead><tr><th>#</th><th>What happens</th><th>Data</th></tr></thead>
+        <tbody>
+          <tr><td class="n">1</td><td>The user types, or the browser's speech recognition turns speech into text, and the page POSTs it.</td><td>One English sentence</td></tr>
+          <tr><td class="n">2</td><td>The server picks out the content words and fetches the best signing clip for each from the retrieval bank. A word without a clip keeps an empty slot.</td><td>Latent clips for up to 12 words</td></tr>
+          <tr><td class="n">3</td><td>Length comes from the word count: seconds = 0.367 × words + 0.363, times 24 fps.</td><td>Target frame count</td></tr>
+          <tr><td class="n">4</td><td>The mT5 encoder turns the sentence into one feature per token.</td><td>L × 768</td></tr>
+          <tr><td class="n">5</td><td>The MoMADiff head reads text features, retrieved clips and the positions to fill, and fills them over 9 rounds. A diffusion head samples each position in 100 steps.</td><td>frames ÷ 4 latents, 512-D each</td></tr>
+          <tr><td class="n">6</td><td>The KL-VAE decoder turns the latents back into a keypoint sequence.</td><td>T × 69 points</td></tr>
+          <tr><td class="n">7</td><td>polish_motion builds the animation for the character. The raw keypoints are returned alongside it.</td><td>JSON</td></tr>
+          <tr><td class="n">8</td><td>The browser drives a 2D character with the keypoints and loops the clip.</td><td>Canvas</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Modules</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Module</th><th>Code</th><th>Responsibility</th></tr></thead>
+      <tbody>
+        <tr><td class="w">Web front end</td><td><code>app/index.html</code></td><td>Recording and upload, voice input, read-aloud, character and skeleton drawing, keypoint overlay, Chinese / English interface. One file, no build step.</td></tr>
+        <tr><td class="w">HTTP layer</td><td><code>app/server.py</code> · <code>Handler</code></td><td>Four endpoints, gzip for large responses. While the model is still loading it answers 503 with the current loading stage.</td></tr>
+        <tr><td class="w">PoseExtractor</td><td><code>app/server.py</code>, reusing <code>demo/pose_extraction_batched.py</code></td><td>Decoding, resampling, person detection, keypoint estimation. Same models and pre/post-processing as the extraction of the training data.</td></tr>
+        <tr><td class="w">Engine</td><td><code>app/server.py</code> · <code>Engine</code></td><td>Loads the checkpoint and exposes <code>sign2text</code> and <code>text2sign</code>. One lock makes requests take turns on the GPU.</td></tr>
+        <tr><td class="w">SHuBERT encoder</td><td><code>shubert_port.py</code>, <code>models_unified_shubert.py</code></td><td>Encodes the pose sequence into features mT5 can read. Used only for sign → text.</td></tr>
+        <tr><td class="w">Shared mT5</td><td><code>models.py</code></td><td>The encoder serves both directions. The decoder writes English, for sign → text only.</td></tr>
+        <tr><td class="w">Retrieval</td><td><code>models_unified_rag.py</code>, <code>rag_bank_build.py</code>, <code>rag_bank_slots.py</code></td><td>A word → signing-clip bank built offline. The server computes the retrieval table and slot layout for any new sentence on the fly.</td></tr>
+        <tr><td class="w">MoMADiff head</td><td><code>models_unified_moma.py</code>, <code>diffusion_head.py</code></td><td>A transformer that fills the latent sequence round by round, plus a per-position diffusion head.</td></tr>
+        <tr><td class="w">KL-VAE decoder</td><td><code>vae_decoder.py</code></td><td>Latents → keypoints. Frozen, never trained here.</td></tr>
+        <tr><td class="w">Motion post-processing</td><td><code>app/server.py</code> · <code>polish_motion</code></td><td>Appearance only: fixed shoulder width and head size, stronger smoothing where a joint is nearly still, an arms-down rest pose before and after. It does not change the model output itself.</td></tr>
+        <tr><td class="w">Launch script</td><td><code>app/run.sh</code></td><td>Sets the GPU, the port and the CUDA library path ONNX Runtime needs, then starts the server.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>HTTP API</h2>
+    <div class="tw"><table>
+      <thead><tr><th>Endpoint</th><th>Request</th><th>Response</th></tr></thead>
+      <tbody>
+        <tr><td class="w"><code>GET /</code></td><td>None</td><td>The web page.</td></tr>
+        <tr><td class="w"><code>GET /api/health</code></td><td>None</td><td><code>ready</code>, the current loading stage, and any error. The page asks every 2 s, then every 15 s once ready.</td></tr>
+        <tr><td class="w"><code>POST /api/sign2text</code></td><td>The body is the video bytes; at most 60 s is read. <code>?dur=</code> carries the recording length, for recordings without timestamps.</td><td><code>text</code>, frame count, share of frames with each hand detected, two timings, and keypoints for the overlay.</td></tr>
+        <tr><td class="w"><code>POST /api/text2sign</code></td><td>JSON: <code>text</code> (at most 60 words), <code>speed</code>, optional <code>seed</code>.</td><td><code>joints</code> raw keypoints, <code>anim</code> character animation, <code>words</code> saying which content words had a retrieved clip, <code>fps</code>.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section>
+    <h2>Design choices</h2>
+    <ul>
+      <li>All inference runs on the server; the browser only captures, plays back and handles speech. The page downloads no model, and keypoint extraction stays identical to the training data.</li>
+      <li>The server listens on the local address only and is reached through an SSH tunnel. Browsers treat <code>localhost</code> as a secure origin, which is what unlocks the camera and microphone, and the port is never exposed to the network.</li>
+      <li>The two directions do not run in parallel: one lock lets a single request use the GPU at a time. That is enough for a one-person demo; several users at once would queue.</li>
+      <li>Generation samples randomly, so the same sentence comes out slightly different each time. “Generate again” is simply another sample.</li>
+      <li>The skeleton view always shows the raw model output. Only the character view is post-processed, so the two can be compared.</li>
+    </ul>
+  </section>
+
+  <footer>The model is trained on How2Sign, so it covers English and American Sign Language only. Input and output are 2D keypoint sequences, which is why the character is 2D.</footer>
+</main>
+</body>
+</html>

@@ -60,7 +60,7 @@ def main(args):
             "best_checkpoint.pth will be selected using How2Sign test metrics."
         )
 
-    test_data = S2T_Dataset(path=test_label_paths[eval_args.dataset],
+    test_data = S2T_Dataset(path=args.test_label_path or test_label_paths[eval_args.dataset],
                             args=eval_args, phase='test')
     print(test_data)
     # test_sampler = torch.utils.data.distributed.DistributedSampler(test_data,shuffle=False)
@@ -74,7 +74,7 @@ def main(args):
 
     has_distinct_dev = "How2Sign" not in eval_args.dataset
     if has_distinct_dev:
-        dev_data = S2T_Dataset(path=dev_label_paths[eval_args.dataset],
+        dev_data = S2T_Dataset(path=args.dev_label_path or dev_label_paths[eval_args.dataset],
                                args=eval_args, phase='dev')
         print(dev_data)
         # pose_root_override sources (e.g. FK/generated poses) may have no
@@ -370,6 +370,8 @@ def train_one_epoch(args, model, data_loader, optimizer, epoch):
         model.step()
 
         metric_logger.update(loss=loss_value)
+        metric_logger.update(**{k: v.item() for k, v in stack_out.items()          # unified RAG terms (stage 1)
+                                if k.startswith("t2p_") and torch.is_tensor(v) and v.numel() == 1})
         metric_logger.update(lr=optimizer.param_groups[0]["lr"])
 
     # gather the stats from all processes
@@ -399,7 +401,13 @@ def evaluate(args, data_loader, model, model_without_ddp, phase):
             total_loss = stack_out['loss']
             metric_logger.update(loss=total_loss.item())
         
-            output = model_without_ddp.generate(stack_out, 
+            gen_kwargs = getattr(args, "gen_kwargs", None)      # opt-in decoding options (rft_grpo.py --eval_*)
+            if gen_kwargs:
+                output = model_without_ddp.mt5_model.generate(
+                    inputs_embeds=stack_out['inputs_embeds'], attention_mask=stack_out['attention_mask'],
+                    **{"max_new_tokens": 100, "num_beams": 4, **gen_kwargs})
+            else:
+                output = model_without_ddp.generate(stack_out, 
                                                 max_new_tokens=100, 
                                                 num_beams = 4,
                         )
@@ -417,6 +425,11 @@ def evaluate(args, data_loader, model, model_without_ddp, phase):
 
     tgt_pres = pad_sequence(tgt_pres,batch_first=True,padding_value=padding_value)
     tgt_pres = tokenizer.batch_decode(tgt_pres, skip_special_tokens=True)
+    if getattr(args, "save_preds", False):               # per-clip outputs (rft_grpo.py --save_preds)
+        import json as _json
+        with open(os.path.join(args.output_dir, f"{phase}_preds.jsonl"), "w") as f:
+            for n, h, r in zip(tgt_name, tgt_pres, tgt_refs):
+                f.write(_json.dumps({"name": n, "hyp": h, "ref": r}, ensure_ascii=False) + "\n")
 
     # fix mt5 tokenizer bug
     if args.dataset == 'CSL_Daily' and args.task == "SLT":
@@ -424,6 +437,7 @@ def evaluate(args, data_loader, model, model_without_ddp, phase):
         tgt_refs = [' '.join(list(r.replace("，", ',').replace("？","?").replace(" ",''))) for r in tgt_refs]
 
     if args.task == "SLT":
+        tgt_pres = [p if p.strip() else "<empty>" for p in tgt_pres]   # the rouge package rejects empty hypotheses
         bleu_dict, rouge_score = translation_performance(tgt_refs, tgt_pres)
         for k,v in bleu_dict.items():
             metric_logger.meters[k].update(v)

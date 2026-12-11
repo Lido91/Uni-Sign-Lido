@@ -30,6 +30,7 @@ import argparse
 import json
 import os
 import pickle
+import random
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +39,7 @@ from torch.nn.utils.rnn import pad_sequence
 from torch.utils.data import DataLoader
 
 import utils
-from config import dev_label_paths, test_label_paths
+from config import dev_label_paths, test_label_paths, train_label_paths
 from datasets_pose2d_klvae import (
     FRAME_SAMPLING_MODES,
     S2T_Dataset_Pose2D_KLVAE,
@@ -70,11 +71,51 @@ def get_backtrans_args_parser():
         parents=[utils.get_args_parser()],
     )
     parser.add_argument("--mode", required=True, choices=list(MODES))
-    parser.add_argument("--split", default="test", choices=["dev", "test"])
+    parser.add_argument("--split", default="test", choices=["dev", "test", "train"],
+                        help="train = generalization diagnostic (train sentences, deterministic frame sampling)")
+    parser.add_argument("--max_samples", type=int, default=0,
+                        help="> 0: evaluate a random subset of this many samples (fixed by --seed); 0 = all")
     parser.add_argument("--slt_checkpoint", required=True,
                         help="Trained ST-GCN Uni_Sign checkpoint (judge).")
     parser.add_argument("--unified_checkpoint", default="",
                         help="Uni_Sign_Unified checkpoint (gen mode).")
+    parser.add_argument("--rag_bank_dir", default="",
+                        help="gen mode: the checkpoint is a Uni_Sign_Unified_RAG (models_unified_rag.py); "
+                             "SLG retrieval from this MoMADiff rag_bank, looked up by sentence name")
+    parser.add_argument("--rag_slots", default="",
+                        help="gen mode with --rag_bank_dir: rag_bank_slots.py output, the word-slot retrieval "
+                             "timeline the checkpoint was trained with (--rag_slots of train_unified.py)")
+    parser.add_argument("--tok_path", default="")
+    parser.add_argument("--tok_decoder", default="lora", choices=["lora", "copy"])
+    parser.add_argument("--tok_temperature", type=float, default=0.0,
+                        help="gen mode, tok: 0 = greedy; > 0 = sampling at this temperature")
+    parser.add_argument("--tok_top_k", type=int, default=0)
+    parser.add_argument("--gen_head", default="mt5", choices=["mt5", "momadiff", "dual", "tok"],
+                        help="gen mode: momadiff = the checkpoint is a models_unified_moma model; dual = a "
+                             "models_unified_dual model")
+    parser.add_argument("--gen_pose_encoder", default="stgcn", choices=["stgcn", "shubert"],
+                        help="gen mode, dual with --retr_slt_read: the SLT pose encoder of the checkpoint (the "
+                             "datasets and the judge are not affected)")
+    parser.add_argument("--retr_slt_read", action="store_true")
+    parser.add_argument("--rag_pose_cache", default="")
+    parser.add_argument("--gen_head_init", default="",
+                        help="gen mode, momadiff: load the head + diffusion head from this MoMADiff checkpoint "
+                             "(EMA .tar or latest.tar) instead of / on top of --unified_checkpoint")
+    parser.add_argument("--moma_text_encoder", default="mt5", choices=["mt5", "flan-t5-base"],
+                        help="flan-t5-base: port validation, reproduces MoMADiff T5RAGs with its own text encoder")
+    parser.add_argument("--use_ema", action="store_true", help="gen mode, momadiff: generate with the EMA copy")
+    parser.add_argument("--gen_rag_mode", default="prefix", choices=["prefix", "keyframe"],
+                        help="gen mode, momadiff: keyframe = retrieved key tokens written into the sequence as "
+                             "hints (models_unified_moma.py); needs --rag_bank_dir")
+    parser.add_argument("--rag_key_tokens", type=int, default=1)
+    parser.add_argument("--diff_adaln", default="fixed", choices=["fixed", "upstream"],
+                        help="--gen_head momadiff: upstream = MoMADiff's own AdaLayerNorm formula in the diffusion head "
+                             "(required for MoMADiff weights; fixed = this repo's formula, as every earlier run)")
+    parser.add_argument("--gen_lora_rank", type=int, default=0,
+                        help="gen mode, momadiff: the checkpoint was trained with this generation-only LoRA rank")
+    parser.add_argument("--gen_sampler", default="ddim", choices=["ddim", "ancestral"],
+                        help="gen mode, momadiff: ancestral = MoMADiff's own sampler (p_sample_loop on the respaced "
+                             "process); ddim = eta-0 DDIM as every other unified generator here")
     parser.add_argument("--vae_checkpoint", default="",
                         help="Required for vae_recon and gen modes.")
     parser.add_argument("--pred_dir", default="",
@@ -305,7 +346,7 @@ def main(args):
 
     if args.mode in ("vae_recon", "gen") and not args.vae_checkpoint:
         raise ValueError(f"--vae_checkpoint is required for mode {args.mode}")
-    if args.mode == "gen" and not args.unified_checkpoint:
+    if args.mode == "gen" and not (args.unified_checkpoint or args.gen_head_init):
         raise ValueError("--unified_checkpoint is required for mode gen")
     if args.mode == "pred_dir" and not args.pred_dir:
         raise ValueError("--pred_dir is required for mode pred_dir")
@@ -323,11 +364,15 @@ def main(args):
         print(f"pred_dir: {len(prediction_files)} prediction files")
         loader = None
     else:
-        label_path = (dev_label_paths if args.split == "dev"
-                      else test_label_paths)[args.dataset]
+        label_path = {"dev": dev_label_paths, "test": test_label_paths,
+                      "train": train_label_paths}[args.split][args.dataset]
         dataset = S2T_Dataset_Pose2D_KLVAE(
             path=label_path, args=args, phase=args.split
         )
+        if args.split == "train":
+            dataset.phase = "test"      # train pose dir, but evaluation frame sampling (deterministic)
+        if args.max_samples > 0 and args.max_samples < len(dataset.list):
+            dataset.list = sorted(random.Random(args.seed).sample(dataset.list, args.max_samples))
         print(dataset)
         loader = DataLoader(
             dataset,
@@ -381,7 +426,20 @@ def main(args):
         from diffusion_gen.resample import create_named_schedule_sampler
 
         args.default_task = "t2p"
-        unified = Uni_Sign_Unified(args=args)
+        if args.gen_head == "dual":
+            from models_unified_dual import dual_class
+            unified = dual_class(args.gen_pose_encoder)(args=args)
+        elif args.gen_head == "tok":
+            from models_unified_tok import tok_class
+            unified = tok_class(args.gen_pose_encoder)(args=args)
+        elif args.gen_head == "momadiff":
+            from models_unified_moma import load_momadiff_weights, moma_class
+            unified = moma_class(args.gen_pose_encoder)(args=args)
+        elif args.rag_bank_dir:
+            from models_unified_rag import Uni_Sign_Unified_RAG
+            unified = Uni_Sign_Unified_RAG(args=args)
+        else:
+            unified = Uni_Sign_Unified(args=args)
         unified.attach_diffusion(
             create_gaussian_diffusion(args.diffusion_steps, args.noise_schedule),
             create_gaussian_diffusion_ddim(
@@ -391,11 +449,28 @@ def main(args):
         )
         from diffusion_gen.resample import UniformSampler
         unified.schedule_sampler = UniformSampler(unified.train_diffusion)
-        state = torch.load(args.unified_checkpoint, map_location="cpu")
-        state = state.get("model", state)
-        ret = unified.load_state_dict(state, strict=False)
+        if args.unified_checkpoint:
+            state = torch.load(args.unified_checkpoint, map_location="cpu")
+            state = state.get("model", state)
+            ret = unified.load_state_dict(state, strict=False)
+        else:   # MoMADiff weights only (port validation with its own text encoder)
+            assert args.gen_head_init and args.moma_text_encoder != "mt5"
+            ret = unified.load_state_dict({}, strict=False)
+            ret = type(ret)([k for k in ret.missing_keys if not k.startswith(
+                ("moma.", "moma_ema.", "diff_head.", "diff_head_ema.", "mt5_model.", "proj_linear.", "gcn_modules.",
+                 "fusion_gcn_modules.", "pose_proj.", "part_para", "latent_in_proj.", "mask_emb", "cond_out_head.",
+                 "retr_", "latent_pos_pe"))], [])
+        if args.gen_head_init:
+            assert args.gen_head == "momadiff", "--gen_head_init needs --gen_head momadiff"
+            load_momadiff_weights(unified.moma, unified.diff_head, args.gen_head_init,
+                                  load_cond_emb=args.moma_text_encoder != "mt5")
+            unified.sync_ema()
         print(f"  unified missing={len(ret.missing_keys)} "
               f"unexpected={len(ret.unexpected_keys)}")
+        if any(k.startswith("gen_lora.") for k in list(ret.unexpected_keys) + list(ret.missing_keys)):
+            raise ValueError("generation LoRA mismatch between the checkpoint and --gen_lora_rank")
+        if any(k.startswith("tok.") for k in ret.unexpected_keys):
+            raise ValueError("the checkpoint has pose-token weights this model lacks (--gen_head / --tok_decoder?)")
         # only VAE-owned tensors may be absent — anything else means a wrong
         # checkpoint kind (e.g. plain SLT) and the generation head would stay
         # randomly initialized
@@ -410,6 +485,15 @@ def main(args):
                 f"missing e.g. {violations[:5]}"
             )
         unified.to(device).eval()
+        if args.use_ema:
+            assert args.gen_head == "momadiff"
+            unified.moma, unified.diff_head = unified.moma_ema, unified.diff_head_ema
+        if args.rag_bank_dir:
+            from models_unified_rag import RagBankUnified
+            unified.rag_bank = RagBankUnified(args.rag_bank_dir, unified.latent_mean, unified.latent_std,
+                                              dataset=args.dataset,
+                                              pose_path=args.rag_pose_cache if args.retr_slt_read else "",
+                                              slots_path=args.rag_slots)
 
     # ---- evaluation loop ---------------------------------------------------
     metric_logger = utils.MetricLogger(delimiter="  ")
@@ -534,6 +618,7 @@ def main(args):
                         timesteps=args.trans_infer_timesteps,
                         cond_scale=args.guidance_param,
                         clip_coordinates=False,
+                        **({"names": batch_names} if args.rag_bank_dir else {}),
                     )
                     parts = gen_parts
                     part_lengths = [int(x) for x in gen_lens]

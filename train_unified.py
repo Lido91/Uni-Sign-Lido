@@ -20,6 +20,7 @@ checkpoint (pass it in every stage; frozen modules are not re-saved).
 """
 
 import argparse
+import contextlib
 import copy
 import datetime
 import json
@@ -130,6 +131,121 @@ def get_unified_args_parser():
     # Geometry is opt-in; the baseline keeps its original model/optimizer.
     from geosign_training import add_geosign_args
     add_geosign_args(parser)
+    # bidirectional RAG baseline (models_unified_rag.py); off unless the paths are given
+    g = parser.add_argument_group("bidirectional RAG")
+    g.add_argument("--rag_bank_dir", default="",
+                   help="SLG retrieval: MoMADiff rag_bank (word-level pose clips); enables Uni_Sign_Unified_RAG")
+    g.add_argument("--rag_max_tokens", type=int, default=128)
+    g.add_argument("--rag_h2s_prob", type=float, default=0.7)
+    g.add_argument("--rag_retr_drop_prob", type=float, default=0.1)
+    g.add_argument("--rag_full_mask_prob", type=float, default=0.3)
+    g.add_argument("--rag_copy_weight", type=float, default=1.0)
+    g.add_argument("--rag_copy_dropped", action="store_true",
+                   help="12-10: the copy target also on rows whose retrieval was dropped (text kept): the bank becomes training-only supervision; evaluate without retrieval")
+    g.add_argument("--rag_slt_train_json", default="",
+                   help="SLT retrieval: retrieval_train_s2t.json (RA-SFT); with --rag_slt_test_json")
+    g.add_argument("--rag_slt_test_json", default="")
+    g.add_argument("--rag_mode", default="real", choices=["real", "random", "empty", "hint"],
+                   help="hint: word-level hint strings ({'results': [{'query': {'name'}, 'hint'}]})")
+    g.add_argument("--rag_k", type=int, default=3)
+    g.add_argument("--rag_dropout", type=float, default=0.5, help="SLT training-time retrieval dropout")
+    g.add_argument("--legib_weight", type=float, default=0.0,
+                   help="SLG legibility loss: frozen cross-fitted readers' CE of the reference (needs --legib_map)")
+    g.add_argument("--legib_map", default="/data/hwu/Uni_sign_repo/out/signrag_retrieval/slg_rl/legib/heldout.json")
+    g.add_argument("--legib_max", type=int, default=8)
+    g.add_argument("--legib_steps", type=int, default=4)
+    g.add_argument("--legib_noretr_prob", type=float, default=0.0,
+                   help="share of the legibility sentences generated WITHOUT retrieval (12-08: reward the model's "
+                        "own generation, not only copied clips); 0 = all with retrieval (as before)")
+    g.add_argument("--rag_slots", default="",
+                   help="rag_bank_slots.py output: every content word, clip or not, gets a span on the retrieval "
+                        "timeline, so a word without a clip is not covered by stretched clips (no copy target "
+                        "there; 12-08 \"如果有就抄，如果没有的片段不要硬抄\"); empty = old layout")
+    g.add_argument("--legib_contrast", type=float, default=0.0,
+                   help="idea A (12-09): + this weight x InfoNCE of each legibility sentence over the generated poses "
+                        "of the same call (mean-token reader scores; LegibSelfReader._contrast); needs "
+                        "--legib_self_reader; 0 = off (plain CE path, unchanged)")
+    g.add_argument("--rag_copy_unit_w", default="",
+                   help="idea B (12-09): rag_unit_legib.py copy_w.npy, one copy-loss weight per bank unit from the "
+                        "frozen SLT side's leave-one-out read-back (\"抄来的片段读不懂，也不要硬抄\"); empty = off")
+    g.add_argument("--repa_weight", type=float, default=0.0,
+                   help="REPA: align the shared encoder's slot states after block --repa_layer to the ST-GCN "
+                        "representation of the ground-truth pose (doc/slt_helps_slg_plan.md M2); 0 = off")
+    g.add_argument("--repa_layer", type=int, default=4)
+    g.add_argument("--repa_target", default="stgcn", choices=["stgcn", "posproj", "shubert"])
+    g.add_argument("--pose_encoder", default="stgcn", choices=["stgcn", "shubert"],
+                   help="SLT pose branch: Uni-Sign ST-GCN, or the pose-only SHuBERT encoder (models_unified_shubert)")
+    g.add_argument("--gen_stream_init", default="slt", choices=["slt", "random"],
+                   help="--gen_head dual: start of the parallel generation stream; slt = a copy of the loaded (SLT) "
+                        "mT5 encoder, random = T5 initialization (ablation)")
+    g.add_argument("--und_grad", action="store_true",
+                   help="dual head, --train_stage 3 (MotionGPT3 stage III): the SLG loss also back-propagates into "
+                        "the understanding stream (mT5 encoder); without it that stream is read under no_grad")
+    g.add_argument("--slt_sampler_seed", type=int, default=0,
+                   help="joint stages: shuffle seed of the SLT loader. 0 (default) = the same permutation as the "
+                        "SLG loader; another value makes the SLT and SLG halves of a step different samples, so a "
+                        "sample serves one task per step (MotionGPT3's one task per training item)")
+    g.add_argument("--retr_slt_read", action="store_true",
+                   help="--gen_head dual, version 2: the frozen SLT side also reads the retrieved clips' decoded "
+                        "pose (needs --rag_pose_cache)")
+    g.add_argument("--rag_pose_cache", default="",
+                   help="rag_bank_decode_pose.py output: the bank tokens' VAE-decoded pose, [tokens, 4, 138]")
+    g.add_argument("--legib_self_reader", action="store_true",
+                   help="legibility reader = the model's own frozen SLT side (models_unified_dual.LegibSelfReader); "
+                        "only with mT5 frozen (--train_stage 1)")
+    g.add_argument("--gen_head", default="mt5", choices=["mt5", "momadiff", "dual", "tok"],
+                   help="SLG backbone: mt5 = the shared mT5 encoder over [caption][retrieval][slots] + a small MLP; "
+                        "momadiff = MoMADiff's 16-layer generator on the shared mT5 encoder's text features "
+                        "(models_unified_moma); dual = MotionGPT3-style parallel generation stream reading the "
+                        "frozen mT5 encoder at every layer (models_unified_dual); tok = the mT5 encoder + decoder "
+                        "write discrete pose tokens of SOKE's 2D-pose VQ tokenizer, no diffusion "
+                        "(models_unified_tok)")
+    g.add_argument("--tok_path", default="", help="--gen_head tok: exported tokenizer (pose_tokenizer.py export)")
+    g.add_argument("--tok_decoder", default="lora", choices=["lora", "copy"],
+                   help="--gen_head tok: lora = the shared frozen mT5 decoder with the generation-only LoRA "
+                        "(--gen_lora_rank); copy = a trainable copy of the mT5 decoder for the pose tokens")
+    g.add_argument("--gen_head_init", default="",
+                   help="MoMADiff checkpoint for --gen_head momadiff (latest.tar or an EMA .tar); cond_emb is "
+                        "re-initialized; use raw latents (no --latent_mean_path / --latent_std_path) with it")
+    g.add_argument("--gen_ema_decay", type=float, default=0.999, help="EMA of the MoMADiff head + diffusion head")
+    g.add_argument("--gen_rag_mode", default="prefix", choices=["prefix", "keyframe"],
+                   help="--gen_head momadiff. keyframe: the original MoMADiff head (no retrieval prefix, no copy "
+                        "loss); retrieved key tokens are written into the motion sequence as hints "
+                        "(models_unified_moma.py)")
+    g.add_argument("--rag_key_tokens", type=int, default=1,
+                   help="--gen_rag_mode keyframe: latent tokens kept per retrieved word clip (1 = the middle one)")
+    g.add_argument("--diff_adaln", default="fixed", choices=["fixed", "upstream"],
+                   help="--gen_head momadiff: upstream = MoMADiff's own AdaLayerNorm formula in the diffusion head "
+                        "(required for MoMADiff weights; fixed = this repo's formula, as every earlier run)")
+    g.add_argument("--gen_lora_rank", type=int, default=0,
+                   help="--gen_head momadiff: rank of a LoRA on the mT5 encoder (self-attention q / v) that is active "
+                        "only while the caption is encoded for generation; the SLT path never runs it. 0 = off")
+    g.add_argument("--latent_cache", default="auto",
+                   help="--gen_head momadiff: directory of pre-computed ground-truth posterior moments "
+                        "(latent_cache.py, build_latent_cache.py); auto = the default directory of this dataset / "
+                        "length when it is complete and matches the VAE; off = always encode online")
+    g.add_argument("--cudnn_fast", action="store_true",
+                   help="cudnn.deterministic = False (utils.set_seed turns it on). With it on, the frozen KL-VAE "
+                        "encoder's convolutions, called once per unique length in the batch, took 1.64 s instead "
+                        "of 0.19 s per step at batch 64 (11-24 profile) and pinned each rank's main thread")
+    g.add_argument("--reca_prob", type=float, default=0.0,
+                   help="RecA (arXiv 2509.07295): share of training rows conditioned on the model's own frozen SLT "
+                        "reading of the ground-truth pose instead of the caption (models_unified_moma docstring)")
+    g.add_argument("--reca_tokens", type=int, default=8,
+                   help="RecA: number of equal time segments the SLT encoder states are averaged into")
+    g.add_argument("--moma_recipe", action="store_true",
+                   help="--gen_head momadiff, stage 1: MoMADiff's optimizer = AdamW betas (0.9, 0.95), --weight-decay "
+                        "on every trainable tensor, linear warm-up over --moma_warmup_steps then a constant rate")
+    g.add_argument("--moma_warmup_steps", type=int, default=2000)
+    g.add_argument("--gen_head_dropout", type=float, default=0.2)
+    g.add_argument("--shubert_lr_scale", type=float, default=0.1,
+                   help="learning-rate multiplier of the SHuBERT pose encoder when it is trainable (stage 3)")
+    g.add_argument("--legib_reader_ckpt", default="",
+                   help="legibility reader = this frozen SHuBERT translation checkpoint (reads every sentence) "
+                        "instead of the cross-fitted How2Sign ST-GCN readers")
+    g.add_argument("--repa_mask_only", action="store_true", help="align masked slots only (ablation)")
+    g.add_argument("--repa_target_norm", default="ema", choices=["ema", "none"],
+                   help="per-dimension standardization of the teacher feature (EMA stats); none = raw feature")
     parser.add_argument('--smoke_steps', type=int, default=0,
                         help='Run this many training microbatches, then exit before '
                              'validation/checkpoint saving; 0 means full training.')
@@ -139,14 +255,53 @@ def get_unified_args_parser():
 def validate_args(args):
     if args.dataset not in ("How2Sign", "OpenASL"):
         raise ValueError("--dataset must be How2Sign or OpenASL")
+    if args.retr_slt_read and not (args.gen_head == "dual" and args.rag_pose_cache and args.rag_bank_dir):
+        raise ValueError("--retr_slt_read needs --gen_head dual, --rag_bank_dir and --rag_pose_cache")
+    if args.gen_rag_mode == "keyframe" and not (args.gen_head == "momadiff" and args.rag_bank_dir):
+        raise ValueError("--gen_rag_mode keyframe needs --gen_head momadiff and --rag_bank_dir")
+    if args.gen_head == "tok":
+        if args.train_stage != 1:
+            raise ValueError("--gen_head tok is implemented for --train_stage 1 (frozen SLT side)")
+        if args.rag_bank_dir or args.legib_weight > 0 or args.repa_weight > 0:
+            raise ValueError("--gen_head tok has no retrieval / legibility / REPA yet")
+        if args.tok_decoder == "lora" and args.gen_lora_rank <= 0:
+            raise ValueError("--tok_decoder lora trains the shared decoder only through --gen_lora_rank > 0")
+    if args.reca_prob > 0 and not (args.gen_head == "momadiff" and args.train_stage == 1):
+        raise ValueError("--reca_prob reads the ground-truth pose with the FROZEN SLT side of the MoMADiff-head "
+                         "model: --gen_head momadiff --train_stage 1")
+    if args.moma_recipe and not ((args.gen_head in ("momadiff", "tok") and args.train_stage == 1)
+                                 or (args.gen_head == "momadiff" and args.train_stage == 2)):
+        # Stage 2 (12-09 multi-task, user approved "写多任务代码 + 冒烟"): the same AdamW (0.9, 0.95) + warm-up on
+        # every trainable tensor, i.e. the MoMADiff head AND the unfrozen mT5 (MotionGPT3 stage III: one lr for all)
+        raise ValueError("--moma_recipe is MoMADiff's optimizer for its head: --gen_head momadiff (or tok), "
+                         "--train_stage 1 (or 2 with momadiff: multi-task SLT + SLG)")
+    if args.und_grad and not (args.train_stage == 3 and args.gen_head == "dual"):
+        raise ValueError("--und_grad trains the understanding stream: --train_stage 3 and --gen_head dual")
+    if args.legib_self_reader and not ((args.train_stage == 1 and args.gen_head in ("dual", "momadiff"))
+                                       or (args.train_stage == 2 and args.gen_head == "momadiff")):
+        # Stage 2: mT5 trains, so the reader is a FROZEN snapshot of the starting SLT side (see below), never the
+        # live mT5 (a trainable reader would let generator and reader agree on a private code)
+        raise ValueError("--legib_self_reader reads with a frozen SLT side: --train_stage 1 and --gen_head dual "
+                         "or momadiff, or --train_stage 2 and --gen_head momadiff (frozen snapshot reader)")
+    if args.rag_copy_dropped and not (args.rag_bank_dir and args.rag_copy_weight > 0 and args.rag_retr_drop_prob > 0):
+        raise ValueError("--rag_copy_dropped needs --rag_bank_dir, --rag_copy_weight > 0 and --rag_retr_drop_prob > 0")
+    if args.legib_contrast > 0 and not (args.legib_weight > 0 and args.legib_self_reader):
+        raise ValueError("--legib_contrast needs the self reader (--legib_weight > 0 --legib_self_reader)")
     if args.task != "SLT":
         raise ValueError("this entrypoint supports --task SLT only")
     if args.rgb_support:
         raise ValueError("--rgb_support belongs to the original ST-GCN path")
     if args.llm_type != "mt5":
         raise ValueError("--llm_type must be mt5")
-    if args.merge_datasets and (args.train_stage == 1 or args.val_split != 'test'):
-        raise ValueError('Merged training supports joint Stage 2/3 with --val_split test')
+    if args.repa_weight > 0 and not args.rag_bank_dir:
+        raise ValueError("--repa_weight is implemented on the retrieval SLG path (needs --rag_bank_dir)")
+    if args.merge_datasets and args.val_split != 'test':
+        raise ValueError('Merged training needs --val_split test')
+    if args.merge_datasets and args.train_stage == 1 and not (
+            args.gen_head == "momadiff" and args.skip_slg_generation_val):
+        # 12-09 (user: "直接就一阶段openasl+h2s的生成"): Stage 1 = generation only, frozen SLT side; per-epoch
+        # selection = T2P loss on the --dataset test split alone, as single-dataset Stage 1
+        raise ValueError('Merged Stage 1 is the MoMADiff generation stage with --skip_slg_generation_val')
     if args.use_hyperbolic:
         if args.train_stage == 1:
             raise ValueError('Geo-Sign is enabled only for joint Stage 2/3')
@@ -246,7 +401,7 @@ def apply_stage_freezing(model, stage):
         parameter.requires_grad = False
     frozen_eval = []
     if stage <= 2:
-        for name in SLT_SIDE_MODULES:
+        for name in SLT_SIDE_MODULES + (("shubert", "shubert_proj") if hasattr(model, "shubert") else ()):
             for parameter in getattr(model, name).parameters():
                 parameter.requires_grad = False
             frozen_eval.append(name)
@@ -255,7 +410,43 @@ def apply_stage_freezing(model, stage):
         for parameter in model.mt5_model.parameters():
             parameter.requires_grad = False
         frozen_eval.append("mt5_model")
+    for name in ("moma_ema", "diff_head_ema"):          # EMA copies: never optimized, always in eval mode
+        if hasattr(model, name):
+            getattr(model, name).requires_grad_(False)
+            frozen_eval.append(name)
+    if hasattr(model, "tok"):
+        # the diffusion / latent-slot generation path of the parent classes is not run with pose tokens
+        for name in ("latent_in_proj", "cond_out_head", "retr_unit_emb", "diff_head"):
+            getattr(model, name).requires_grad_(False)
+        model.mask_emb.requires_grad = False
+        model.retr_type_emb.requires_grad = False
+    if hasattr(model, "moma"):
+        model.moma.pad_emb.requires_grad = False        # pad_embedding_type zero
+        # the shared-mT5 generation path these belonged to is not run with the MoMADiff head
+        for name in ("latent_in_proj", "cond_out_head", "retr_unit_emb"):
+            getattr(model, name).requires_grad_(False)
+        model.mask_emb.requires_grad = False
+        model.retr_type_emb.requires_grad = False
+        if getattr(model, "gen_rag_mode", "prefix") == "keyframe":
+            # the original MoMADiff head: the retrieval-prefix parameters of the RAGs variant are not run
+            model.moma.retr_type_emb.requires_grad = False
+            model.moma.retr_unit_emb.requires_grad_(False)
+            model.moma.retr_word_proj.requires_grad_(False)
     model.frozen_eval_modules = tuple(frozen_eval)
+
+
+def frozen_reader_snapshot(model):
+    """Multi-task Stage 2 (12-09): mT5 trains, so the legibility reader is a frozen deep copy of the model as
+    loaded (= the --slt_init / --finetune SLT side). Kept in a plain object (LegibSelfReader), so it is not a
+    submodule: not optimized, not wrapped by DDP, not saved. A fresh instance of the same class + a strict
+    state_dict load (copy.deepcopy fails on the weight-normed SHuBERT positional convolution); the bank and the
+    latent cache are not attached to it."""
+    reader_model = type(model)(args=argparse.Namespace(**vars(model.args)))
+    reader_model.load_state_dict(model.state_dict(), strict=True)
+    reader_model.to(next(model.parameters()).device)
+    reader_model.requires_grad_(False)
+    reader_model.eval()
+    return reader_model
 
 
 def load_partial(model, path, label, allowed_missing_prefixes):
@@ -298,6 +489,10 @@ def evaluate_t2p_loss(args, data_loader, model):
         move_src_input_to_device(src_input, model)
         out = model(src_input, tgt_input, task="t2p")
         metric_logger.update(loss=out["loss"].item())
+        metric_logger.update(**{k[len("t2p_"):]: out[k].item()             # --gen_rag_mode keyframe only
+                                for k in ("t2p_masked_loss", "t2p_hint_loss", "t2p_rest_loss") if k in out})
+        metric_logger.update(**{k[len("t2p_"):]: v.item() for k, v in out.items()      # --gen_head tok
+                                if k.startswith(("t2p_ce_", "t2p_acc_"))})
     print("Averaged t2p stats:", metric_logger)
     return {f"t2p_{k}": m.global_avg for k, m in metric_logger.meters.items()}
 
@@ -340,11 +535,15 @@ def evaluate_slg_generation(args, data_loader, model):
                 with torch.cuda.device(device):
                     torch.cuda.manual_seed(args.seed)
             for src, tgt in logger.log_every(data_loader, 10, f'SLG-{args.val_split}:'):
-                parts, pred_lengths = model.generate_pose(
-                    tgt['gt_sentence'], src['src_length_batch'],
-                    timesteps=args.trans_infer_timesteps, cond_scale=args.guidance_param,
-                    clip_coordinates=False,
-                )
+                extra = ({'names': src['name_batch']}
+                         if getattr(model, 'rag_bank', None) is not None else {})
+                # MoMADiff head: generate with the EMA copy, as MoMADiff's own evaluation does
+                with (model.ema_scope() if hasattr(model, 'ema_scope') else contextlib.nullcontext()):
+                    parts, pred_lengths = model.generate_pose(
+                        tgt['gt_sentence'], src['src_length_batch'],
+                        timesteps=args.trans_infer_timesteps, cond_scale=args.guidance_param,
+                        clip_coordinates=False, **extra,
+                    )
                 metric.update_parts(parts, src, src['src_length_batch'].tolist(),
                                     pred_lengths.tolist(), args.dataset, src['name_batch'])
                 seen += len(tgt['gt_sentence'])
@@ -408,6 +607,9 @@ def main(args):
     utils.init_distributed_mode_ds(args)
     print(args)
     utils.set_seed(args.seed)
+    if args.cudnn_fast:
+        torch.backends.cudnn.deterministic = False
+        print("[SPEED] cudnn.deterministic = False (--cudnn_fast)")
 
     wandb_run = None
     if args.use_wandb and utils.is_main_process():
@@ -473,16 +675,24 @@ def main(args):
     )
 
     slt_train_loader = slt_val_loader = slt_test_loader = None
+    slt_rag = bool(args.rag_slt_train_json)
+    if slt_rag:
+        from datasets_rag import S2T_Dataset_RAG
+        assert args.rag_slt_test_json and val_split == "test" and not args.merge_datasets, \
+            "SLT retrieval is set up for single-dataset training validated on test"
     if joint or args.eval:
         if args.merge_datasets:
             slt_train = build_merged_training_dataset(args)
+        elif slt_rag:
+            slt_train = S2T_Dataset_RAG(train_label_paths[args.dataset], args, "train",
+                                        args.rag_slt_train_json)
         else:
             slt_train = S2T_Dataset(
                 path=train_label_paths[args.dataset], args=args, phase="train"
             )
         print("slt train:", slt_train)
         slt_train_sampler = torch.utils.data.distributed.DistributedSampler(
-            slt_train, shuffle=True
+            slt_train, shuffle=True, seed=args.slt_sampler_seed
         )
         slt_train_loader = DataLoader(
             slt_train,
@@ -493,9 +703,9 @@ def main(args):
             pin_memory=args.pin_mem,
             drop_last=True,
         )
-        slt_test = S2T_Dataset(
-            path=test_label_paths[args.dataset], args=args, phase="test"
-        )
+        slt_test = (S2T_Dataset_RAG(test_label_paths[args.dataset], args, "test", args.rag_slt_test_json)
+                    if slt_rag else
+                    S2T_Dataset(path=test_label_paths[args.dataset], args=args, phase="test"))
         slt_test_loader = DataLoader(
             slt_test,
             batch_size=args.batch_size,
@@ -520,7 +730,7 @@ def main(args):
             slt_val_loader = slt_test_loader
 
     merged_val_loaders = None
-    if args.merge_datasets:
+    if args.merge_datasets and joint:
         merged_val_loaders = build_merged_validation_loaders(
             args, slt_val_loader, t2p_val_loader)
 
@@ -533,6 +743,37 @@ def main(args):
                                / args.gradient_accumulation_steps), 1)
     geo_prefixes = ()
     model_class = Uni_Sign_Unified
+    if args.rag_bank_dir or slt_rag:
+        from models_unified_rag import RAG_PREFIXES, Uni_Sign_Unified_RAG
+        assert not args.use_hyperbolic, "the RAG baseline is built on the plain unified model"
+        model_class = Uni_Sign_Unified_RAG
+        geo_prefixes = RAG_PREFIXES   # new parameters a plain unified / SLT checkpoint lacks
+    if args.pose_encoder == "shubert":
+        from models_unified_rag import RAG_PREFIXES
+        from models_unified_shubert import SHUBERT_PREFIXES, STGCN_PREFIXES, Uni_Sign_Unified_SHuBERT
+        assert not args.use_hyperbolic
+        model_class = Uni_Sign_Unified_SHuBERT
+        # --slt_init (converted SHuBERT translator) has no ST-GCN; --finetune (a stage-1 checkpoint trained with
+        # frozen mT5 only) has no SHuBERT encoder: both are legitimate here
+        geo_prefixes = RAG_PREFIXES + SHUBERT_PREFIXES + STGCN_PREFIXES
+    if args.gen_head == "momadiff":
+        from models_unified_moma import MOMA_PREFIXES, moma_class
+        from models_unified_rag import RAG_PREFIXES
+        assert not args.use_hyperbolic and args.repa_weight == 0
+        model_class = moma_class(args.pose_encoder)
+        geo_prefixes = tuple(geo_prefixes or RAG_PREFIXES) + MOMA_PREFIXES
+    if args.gen_head == "tok":
+        from models_unified_rag import RAG_PREFIXES
+        from models_unified_tok import TOK_PREFIXES, tok_class
+        assert not args.use_hyperbolic
+        model_class = tok_class(args.pose_encoder)
+        geo_prefixes = tuple(geo_prefixes or RAG_PREFIXES) + TOK_PREFIXES
+    if args.gen_head == "dual":
+        from models_unified_dual import DUAL_PREFIXES, dual_class
+        from models_unified_rag import RAG_PREFIXES
+        assert not args.use_hyperbolic and args.repa_weight == 0
+        model_class = dual_class(args.pose_encoder)
+        geo_prefixes = tuple(geo_prefixes or RAG_PREFIXES) + DUAL_PREFIXES
     if args.use_hyperbolic:
         from models_unified_geosign import Uni_Sign_Unified_GeoSign, GEOSIGN_PREFIXES
         model_class = Uni_Sign_Unified_GeoSign
@@ -562,8 +803,123 @@ def main(args):
         load_partial(
             model, args.finetune, "unified checkpoint",
             allowed_missing_prefixes=VAE_OWNED_PREFIXES + (
-                geo_prefixes if args.allow_plain_geosign_init else ()),
+                geo_prefixes if (args.allow_plain_geosign_init or args.gen_head in ("momadiff", "dual", "tok")
+                                 or model_class.__name__ in ("Uni_Sign_Unified_RAG", "Uni_Sign_Unified_SHuBERT"))
+                else ()),
         )
+    if args.gen_head == "dual":
+        # the generation stream starts as a copy of the mT5 encoder loaded above (the SLT model), unless the
+        # --finetune checkpoint already carries a trained stream (a later --resume restores everything anyway)
+        has_stream = False
+        if args.finetune:
+            saved = torch.load(args.finetune, map_location="cpu")
+            has_stream = any(k.startswith("gen_blocks.") for k in (saved["model"] if "model" in saved else saved))
+            del saved
+        if not has_stream:
+            model.init_gen_stream(args.gen_stream_init)
+        print(f"[DUAL] generation stream {sum(p.numel() for p in model.gen_blocks.parameters()) / 1e6:.1f} M "
+              f"parameters, start = {'--finetune checkpoint' if has_stream else args.gen_stream_init}; "
+              f"SLT side reads the retrieved clips: {args.retr_slt_read}")
+    if args.gen_head == "tok":
+        has_copy = False
+        if args.finetune:
+            saved = torch.load(args.finetune, map_location="cpu")
+            has_copy = any(k.startswith("tok.decoder.") for k in (saved["model"] if "model" in saved else saved))
+            del saved
+        if args.tok_decoder == "copy" and not has_copy:
+            model.sync_decoder_copy()           # the generation decoder starts from the SLT decoder loaded above
+        n_tok = sum(p.numel() for n, p in model.tok.named_parameters() if not n.startswith("decoder."))
+        print(f"[TOK] pose tokens: {model.pose_tok.sizes} codes (body, lhand, rhand), 4 frames per step, no face; "
+              f"vocabulary {n_tok / 1e6:.2f} M parameters; decoder = {args.tok_decoder}"
+              + (f" ({sum(p.numel() for p in model.tok.decoder.parameters()) / 1e6:.1f} M, start = "
+                 f"{'--finetune checkpoint' if has_copy else 'the SLT decoder'})" if args.tok_decoder == "copy"
+                 else ""))
+        if model.gen_lora is not None:
+            print(f"[LoRA] generation-only LoRA, rank {args.gen_lora_rank}, on the mT5 encoder"
+                  + (" and decoder" if args.tok_decoder == "lora" else "")
+                  + f": {sum(p.numel() for p in model.gen_lora.parameters()) / 1e6:.2f} M parameters")
+    if args.gen_head == "momadiff":
+        # order: --slt_init, --finetune, then the MoMADiff weights; the EMA copies start from whatever is live
+        # unless the --finetune checkpoint already carried them (a later --resume restores everything anyway)
+        has_ema = False
+        if args.finetune:
+            saved = torch.load(args.finetune, map_location="cpu")
+            has_ema = any(k.startswith("moma_ema.") for k in (saved["model"] if "model" in saved else saved))
+            del saved
+        if args.gen_head_init:
+            from models_unified_moma import load_momadiff_weights
+            assert not args.latent_mean_path, "MoMADiff weights were trained on raw latents"
+            load_momadiff_weights(model.moma, model.diff_head, args.gen_head_init)
+            has_ema = False
+        if not has_ema:
+            model.sync_ema()
+        print(f"[MoMA] head {sum(p.numel() for p in model.moma.parameters()) / 1e6:.1f} M parameters, dropout "
+              f"{args.gen_head_dropout}, EMA {args.gen_ema_decay} per optimizer step, text drop {args.cond_drop_prob}"
+              f", retrieval = {args.gen_rag_mode}"
+              + (f" ({args.rag_key_tokens} key token(s) per word clip, no prefix, no copy loss)"
+                 if args.gen_rag_mode == "keyframe" else ""))
+        if model.gen_lora is not None:
+            print(f"[LoRA] generation-only LoRA on the mT5 encoder, rank {args.gen_lora_rank}: "
+                  f"{sum(p.numel() for p in model.gen_lora.parameters()) / 1e6:.2f} M parameters")
+        from latent_cache import LatentCache, MergedLatentCache, cache_dir
+        if args.merge_datasets and args.latent_cache == "auto":
+            from datasets_merged import MERGED_DATASETS
+            cpath = {n: cache_dir(n, args.t2p_max_length, args.frame_sampling) for n in MERGED_DATASETS}
+            model.latent_cache, why = MergedLatentCache.open_if_valid(
+                cpath, args.vae_checkpoint, args.t2p_max_length, args.frame_sampling)
+        else:
+            assert not args.merge_datasets or args.latent_cache in ("", "off"), "merged: --latent_cache auto or off"
+            cpath = (cache_dir(args.dataset, args.t2p_max_length, args.frame_sampling)
+                     if args.latent_cache == "auto" else args.latent_cache)
+            model.latent_cache, why = ((None, "off") if cpath in ("", "off") else LatentCache.open_if_valid(
+                cpath, args.vae_checkpoint, args.t2p_max_length, args.frame_sampling))
+        print(f"[CACHE] ground-truth latents {cpath}: " + (
+            f"used, {model.latent_cache.meta['n']} train sentences" if model.latent_cache is not None
+            else f"not used ({why}); encoding online"))
+    if args.rag_bank_dir:
+        from models_unified_rag import LegibReadersUnified, RagBankUnified
+        model.rag_bank = RagBankUnified(args.rag_bank_dir, model.latent_mean, model.latent_std,
+                                        args.rag_max_tokens, args.rag_h2s_prob, dataset=args.dataset,
+                                        pose_path=args.rag_pose_cache if args.retr_slt_read else "",
+                                        slots_path=args.rag_slots, copy_w_path=args.rag_copy_unit_w)
+        t2p_ds = t2p_train_loader.dataset
+        if args.merge_datasets:     # names '<dataset>/<clip>' as MergedSignDataset gives them; bank_key routes them
+            for ds_name, child in zip(t2p_ds.names, t2p_ds.datasets):
+                c = model.rag_bank.coverage(f"{ds_name}/{child.raw_data[k]['name']}" for k in child.list)
+                print(f"[RAG] {ds_name} train coverage {c:.1%}")
+                assert c > 0.9, f"only {c:.1%} of {ds_name} train sentences found in the bank"
+            cov = model.rag_bank.coverage(f"{n}/{c.raw_data[k]['name']}" for n, c in zip(t2p_ds.names, t2p_ds.datasets)
+                                          for k in c.list)
+        else:
+            cov = model.rag_bank.coverage(t2p_ds.raw_data[k]["name"] for k in t2p_ds.list)
+        assert cov > 0.9, f"only {cov:.1%} of {args.dataset} train sentences found in the bank (key prefix?)"
+        print(f"[RAG] SLG bank {args.rag_bank_dir}: {len(model.rag_bank.tables)} sentences, "
+              f"{model.rag_bank.lat.shape[0]} latent tokens, {args.dataset} train coverage {cov:.1%}; "
+              f"copy {args.rag_copy_weight}, "
+              f"full mask {args.rag_full_mask_prob}, retrieval drop {args.rag_retr_drop_prob}, "
+              f"slots {args.rag_slots or 'off'}, legibility without retrieval {args.legib_noretr_prob}, "
+              f"copy unit weights {args.rag_copy_unit_w or 'off'}, legibility contrast {args.legib_contrast}, "
+              f"copy on retrieval-dropped rows {args.rag_copy_dropped}")
+        if args.repa_weight > 0:
+            teacher = ("frozen ST-GCN (= --slt_init)" if args.train_stage <= 2
+                       else "the trainable ST-GCN under no_grad (stop-grad variant)")
+            print(f"[REPA] weight {args.repa_weight}, layer {args.repa_layer}, target {args.repa_target} "
+                  f"(standardization {args.repa_target_norm}), "
+                  f"{'masked' if args.repa_mask_only else 'all valid'} slots; teacher = {teacher}")
+        if args.legib_weight > 0 and args.legib_self_reader:
+            pass    # built after the stage freezing below: it reads with the model's own frozen SLT side
+        elif args.legib_weight > 0:
+            if args.legib_reader_ckpt:
+                from models_unified_shubert import LegibReaderSHuBERT
+                model.legib = LegibReaderSHuBERT(args.legib_reader_ckpt, args, torch.device("cuda"))
+                model.legib.map = {}
+                print(f"[LEGIB] reader = frozen SHuBERT translator {args.legib_reader_ckpt} (all sentences)")
+            else:
+                model.legib = LegibReadersUnified(args.legib_map, args, torch.device("cuda"))
+            print(f"[LEGIB] weight {args.legib_weight}, up to {args.legib_max} sentences per batch, "
+                  f"{args.legib_steps} DDIM steps, {len(model.legib.map)} sentences with a held-out reader")
+    if slt_rag:
+        print(f"[RAG] SLT hints: {args.rag_mode}, top {args.rag_k}, train dropout {args.rag_dropout}")
 
     if args.use_hyperbolic:
         # Geo-Sign's alpha schedule is relative to the current stage.
@@ -573,6 +929,16 @@ def main(args):
         model.global_step.zero_()
 
     apply_stage_freezing(model, args.train_stage)
+    if args.legib_weight > 0 and args.legib_self_reader:
+        from models_unified_dual import LegibSelfReader
+        if args.train_stage >= 2:
+            model.legib = LegibSelfReader(frozen_reader_snapshot(model))
+            who = "a FROZEN snapshot of the starting SLT side (mT5 trains in this stage)"
+        else:
+            model.legib = LegibSelfReader(model)
+            who = "the model's own frozen SLT side"
+        print(f"[LEGIB] reader = {who}; weight {args.legib_weight}, up to "
+              f"{args.legib_max} sentences per batch, {args.legib_steps} DDIM steps")
     model.train()
     for parameter in model.parameters():
         if parameter.requires_grad:
@@ -596,9 +962,31 @@ def main(args):
     if args.use_hyperbolic:
         from geosign_training import create_geosign_optimizers
         optimizer, hyp_optimizer = create_geosign_optimizers(args, model_without_ddp)
+    elif args.moma_recipe:
+        trainable = [p for p in model_without_ddp.parameters() if p.requires_grad]
+        optimizer = torch.optim.AdamW(trainable, lr=args.lr, betas=(0.9, 0.95), weight_decay=args.weight_decay)
+        print(f"[MoMA] recipe: AdamW lr {args.lr}, betas (0.9, 0.95), weight decay {args.weight_decay} on all "
+              f"{len(trainable)} trainable tensors; warm-up {args.moma_warmup_steps} steps, then constant")
     else:
         optimizer = create_optimizer(args, model_without_ddp)
-    lr_scheduler = get_scheduler(
+    if args.pose_encoder == "shubert" and args.shubert_lr_scale != 1.0:
+        # SHuBERT's own SFT recipe trains the pose encoder at 0.1x the projection / mT5 rate; only matters when
+        # the encoder is trainable (stage 3). Groups are split before the scheduler records the initial rates.
+        enc_ids = {id(p) for p in model_without_ddp.shubert.parameters() if p.requires_grad}
+        moved = 0
+        for group in list(optimizer.param_groups):
+            enc = [p for p in group["params"] if id(p) in enc_ids]
+            if enc:
+                group["params"] = [p for p in group["params"] if id(p) not in enc_ids]
+                extra = {k: v for k, v in group.items() if k != "params"}
+                extra.update(params=enc, lr=group["lr"] * args.shubert_lr_scale)
+                optimizer.add_param_group(extra)
+                moved += len(enc)
+        print(f"[SHuBERT] {moved} encoder tensors at lr x {args.shubert_lr_scale}; "
+              f"group lrs {[g['lr'] for g in optimizer.param_groups]}")
+    lr_scheduler = torch.optim.lr_scheduler.LambdaLR(     # MoMADiff update_lr_warm_up, then its flat rate
+        optimizer, lambda step: min(1.0, (step + 1) / (args.moma_warmup_steps + 1))
+    ) if args.moma_recipe else get_scheduler(
         name="cosine",
         optimizer=optimizer,
         num_warmup_steps=int(
@@ -623,7 +1011,7 @@ def main(args):
     if args.eval:
         if utils.is_main_process():
             eval_model = _EvalShim(model_without_ddp, args)
-            if args.merge_datasets:
+            if merged_val_loaders is not None:
                 print(json.dumps(evaluate_merged_validation(
                     args, merged_val_loaders, eval_model, model_without_ddp), indent=2))
                 return
@@ -764,7 +1152,7 @@ def main(args):
                           f"T2P {val_split} loss: {val_stats['t2p_loss']:.4f}")
 
             if not args.skip_slg_generation_val:
-                slg_stats = (merged_stats if args.merge_datasets else
+                slg_stats = (merged_stats if merged_val_loaders is not None else
                              evaluate_slg_generation(args, t2p_val_loader, model_without_ddp))
                 log_stats.update(slg_stats)
                 monitor = f'{args.dataset.lower()}_DTW_MPJPE2D_hand'
@@ -926,6 +1314,8 @@ def train_joint_epoch(args, model, slt_loader, t2p_loader, optimizer, epoch,
             loss=loss_value,
             slt_loss=joint_out["slt_loss"].item(),
             t2p_loss=joint_out["t2p_loss"].item(),
+            **{k: v.item() for k, v in joint_out.items()
+               if k.startswith("t2p_") and k != "t2p_loss" and torch.is_tensor(v)},
         )
         metric_logger.update(lr=optimizer.param_groups[0]["lr"])
         geo_stats = {key: joint_out[key].item()

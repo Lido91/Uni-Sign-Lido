@@ -1,0 +1,79 @@
+===== Slide 1:  =====
+
+Hi everyone. Our project is a sign translation app.
+
+It is a web app that translates in both directions between American Sign Language and English.
+
+In the next few minutes I will show you the problem we wanted to solve, a live demo of the two main use cases, and how the system works behind the screen.
+
+===== Slide 2:  =====
+
+Imagine a deaf customer walking into a shop, or a deaf student working with a hearing classmate.
+
+One of them signs. The other one speaks. Neither understands the other.
+
+An interpreter is not always available, and writing notes back and forth is slow.
+
+So our goal was simple: let each person use their own language, and let software carry the message across.
+
+===== Slide 3:  =====
+
+This use case diagram shows who uses the app, and for what.
+
+There are two actors.
+
+The first is a signer. Their goal is to translate signing into English. That includes recording or uploading a video, and having the translation read aloud.
+
+The second actor is a hearing user. Their goal is to generate signing from a sentence. That includes playing a signing character on the screen.
+
+They can also dictate the sentence by voice instead of typing it. That is the "extend" arrow at the bottom.
+
+Now let me show you both use cases working.
+
+===== Slide 4:  =====
+
+[SWITCH TO THE BROWSER]
+
+Demo one: sign to text.
+
+I press Record, I sign a short sentence, and I press Stop.
+
+[WAIT ABOUT 3 SECONDS]
+
+The page shows the English sentence, and it reads it aloud.
+
+Demo two: text to sign.
+
+I press the microphone and say: "Thank you for watching."
+
+The words appear as text, and the character signs the sentence.
+
+[IF THE CAMERA FAILS: upload the prepared video clip. IF THE MICROPHONE FAILS: type the sentence.]
+
+[SWITCH BACK TO THE SLIDES]
+
+===== Slide 5:  =====
+
+So, what happened behind the screen?
+
+The system has three parts: the browser on the left, one server process in the middle, and the model files on disk on the right.
+
+Follow the teal arrows for the first demo. The browser sent the video to the server. A pose detector found the body and hand keypoints in every frame. A sign encoder and a language model turned those keypoints into an English sentence. The sentence went back to the browser, and the browser read it aloud.
+
+Now the orange arrows, for the second demo. The browser sent the sentence to the server. The server looked up clips of signs it already knows, and the same language model read the sentence. A sign generator and a pose decoder produced the motion. We smoothed it, and sent it back to drive the character.
+
+Two design points. First, all the heavy computing is on the server, so the page opens instantly and the user installs nothing. Second, both directions share one model, so we run one server process, not two.
+
+===== Slide 6:  =====
+
+To wrap up.
+
+What we built: both use cases work end to end in a single web page. The server starts with one command, and users install nothing. And the translation quality inside the app matches the quality of the model outside it.
+
+What comes next: try it with real signers and collect their feedback, support several users at the same time, and move from a 2D character to a 3D one.
+
+Today the app covers English and American Sign Language, for one user at a time.
+
+We started with two people who had no language in common. With this app, each of them can use their own.
+
+Thank you. We are happy to take questions.

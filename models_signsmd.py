@@ -25,9 +25,14 @@ the auditability of the SignSMD representation (unlike MMSLT-style [CLS]
 feature fusion).
 """
 
+import math
+import re
+
 import torch
 
 from models import Uni_Sign
+
+_WORD = re.compile(r"[a-z0-9']+")       # same word definition as rare_recall.py
 
 
 class Uni_Sign_SignSMD(Uni_Sign):
@@ -103,10 +108,22 @@ class Uni_Sign_SignSMD(Uni_Sign):
         logits = out_logits.reshape(-1, out_logits.shape[-1])
         if getattr(self.args, "compute_fp32_loss", False):
             logits = logits.float()
-        loss_fct = torch.nn.CrossEntropyLoss(
-            label_smoothing=self.args.label_smoothing, ignore_index=-100
-        )
-        loss = loss_fct(logits, label.to(out_logits.device, non_blocking=True))
+        label = label.to(out_logits.device, non_blocking=True)
+        if self.training and getattr(self.args, "freq_A", 0.0) > 0:
+            # frequency-weighted CE (rare-word expert; exponential form of Gu et al. 2020, token-level adaptive
+            # training): each target token gets the weight of its word, w = 1 + A exp(-T count), count = the word's
+            # occurrences in the train subtitles; weighted mean over the batch's target tokens
+            ce = torch.nn.functional.cross_entropy(
+                logits, label, ignore_index=-100,
+                label_smoothing=self.args.label_smoothing, reduction="none")
+            w = self._freq_weights(labels).reshape(-1).to(ce.device)
+            keep = label != -100
+            loss = (ce * w)[keep].sum() / w[keep].sum()
+        else:
+            loss_fct = torch.nn.CrossEntropyLoss(
+                label_smoothing=self.args.label_smoothing, ignore_index=-100
+            )
+            loss = loss_fct(logits, label)
 
         return {
             # use for inference
@@ -114,3 +131,30 @@ class Uni_Sign_SignSMD(Uni_Sign):
             "attention_mask": attention_mask,
             "loss": loss,
         }
+
+    def _freq_weights(self, labels):
+        """[B, L] labels (-100 = pad) -> [B, L] weights. Pieces are grouped into words at '▁'; special tokens
+        (</s>) and punctuation-only pieces keep weight 1; a group with several words takes its rarest word."""
+        A, T = self.args.freq_A, self.args.freq_T
+        cnt = self.word_count
+        special = set(self.mt5_tokenizer.all_special_ids)
+        W = torch.ones(labels.shape, dtype=torch.float32)
+        for b, row in enumerate(labels.tolist()):
+            groups, toks = [], {}
+            for j, i in enumerate(row):
+                if i == -100 or i in special:
+                    groups.append(None)                 # separator
+                    continue
+                t = self.mt5_tokenizer.convert_ids_to_tokens(i)
+                toks[j] = t
+                if t.startswith("▁") or not groups or groups[-1] is None:
+                    groups.append([j])
+                else:
+                    groups[-1].append(j)
+            for g in groups:
+                if not g:
+                    continue
+                ws = _WORD.findall("".join(toks[j] for j in g).replace("▁", "").lower())
+                if ws:
+                    W[b, g] = 1.0 + A * math.exp(-T * min(cnt.get(x, 0) for x in ws))
+        return W
