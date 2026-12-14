@@ -1,6 +1,16 @@
 > **Sign ⇄ Text web app (software engineering course project).** A two-way ASL ⇄ English translation web app built on
 > this code base lives in [`app/`](app/). Start here: [`app/README.md`](app/README.md) (deployment, training, tests) ·
 > [user guide](app/docs/USER_GUIDE.md) · [developer documentation](app/docs/DEVELOPER.md).
+>
+> Start the web app on the project server (GPU 0 is lent out, so use GPU 1 or 3), then open http://localhost:7860
+> through an SSH tunnel or VS Code port forwarding ([`app/README.md`](app/README.md), section 1.5):
+>
+> ```bash
+> cd /home/student/hwu/Workplace/Uni-Sign
+> ( setsid nohup env GPU=1 PORT=7860 bash app/run.sh > /tmp/signapp.out 2>&1 & )
+> grep "ready in" /tmp/signapp.out              # loaded when this prints, about 35 s
+> ps -eo pid,args | grep "[a]pp/server.py"      # to stop: kill <PID from the first column>
+> ```
 
 <h3 align="center"><a href="" style="color:#9C276A">
 Uni-Sign: Toward Unified Sign Language Understanding at Scale</a></h3>
