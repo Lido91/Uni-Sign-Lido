@@ -86,6 +86,21 @@ To keep it running after you log out:
 ( GPU=0 PORT=7860 setsid nohup bash app/run.sh > app_server.out 2>&1 & )
 ```
 
+On the project server (`cyber.cs.nor.ou.edu`), from the repository root; GPU 0 is lent out, so use GPU 1 or 3:
+
+```bash
+cd /home/student/hwu/Workplace/Uni-Sign
+( setsid nohup env GPU=1 PORT=7860 bash app/run.sh > /tmp/signapp.out 2>&1 & )
+grep "ready in" /tmp/signapp.out                 # loaded when this prints, about 35 s
+```
+
+To stop it:
+
+```bash
+ps -eo pid,args | grep "[a]pp/server.py"         # first column is the PID
+kill <PID>
+```
+
 ### 1.5 Open the page
 
 Browsers allow the camera and the microphone only on `https` or `localhost`. The server therefore listens on
