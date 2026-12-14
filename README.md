@@ -38,7 +38,10 @@ Contents: [Deployment](#1-deployment-run-the-app) · [Tests](#2-tests) ·
 git clone https://github.com/Lido91/Uni-Sign-Lido.git && cd Uni-Sign-Lido
 conda create -n Uni-Sign python=3.9 -y && conda activate Uni-Sign
 pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu121
-pip install onnxruntime-gpu==1.19.2 nvidia-cudnn-cu12==9.1.1.17       # pose detector on the GPU
+# pose detector on the GPU: ONNX Runtime and the CUDA 12 libraries it loads (else it silently runs on the CPU)
+pip install onnxruntime-gpu==1.19.2 nvidia-cudnn-cu12==9.1.1.17 nvidia-cublas-cu12==12.9.2.10 \
+    nvidia-cuda-runtime-cu12==12.9.79 nvidia-curand-cu12==10.3.2.106 nvidia-cufft-cu12==11.0.2.54 \
+    nvidia-nvjitlink-cu12==12.9.86
 ```
 
 The web server itself uses only the Python standard library; there is no front-end build step and no npm.
