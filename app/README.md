@@ -89,7 +89,6 @@ To keep it running after you log out:
 On the project server (`cyber.cs.nor.ou.edu`), from the repository root; GPU 0 is lent out, so use GPU 1 or 3:
 
 ```bash
-cd /home/student/hwu/Workplace/Uni-Sign
 ( setsid nohup env GPU=1 PORT=7860 bash app/run.sh > /tmp/signapp.out 2>&1 & )
 grep "ready in" /tmp/signapp.out                 # loaded when this prints, about 35 s
 ```

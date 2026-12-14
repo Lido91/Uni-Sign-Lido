@@ -2,11 +2,10 @@
 > this code base lives in [`app/`](app/). Start here: [`app/README.md`](app/README.md) (deployment, training, tests) ·
 > [user guide](app/docs/USER_GUIDE.md) · [developer documentation](app/docs/DEVELOPER.md).
 >
-> Start the web app on the project server (GPU 0 is lent out, so use GPU 1 or 3), then open http://localhost:7860
+> Start the web app from the repository root (GPU 0 is lent out, so use GPU 1 or 3), then open http://localhost:7860
 > through an SSH tunnel or VS Code port forwarding ([`app/README.md`](app/README.md), section 1.5):
 >
 > ```bash
-> cd /home/student/hwu/Workplace/Uni-Sign
 > ( setsid nohup env GPU=1 PORT=7860 bash app/run.sh > /tmp/signapp.out 2>&1 & )
 > grep "ready in" /tmp/signapp.out              # loaded when this prints, about 35 s
 > ps -eo pid,args | grep "[a]pp/server.py"      # to stop: kill <PID from the first column>
