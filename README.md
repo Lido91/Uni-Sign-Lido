@@ -18,8 +18,8 @@ browser (app/index.html)  ──HTTP──►  app/server.py (one process, one G
   speech, character drawing           /api/text2sign   English → pose sequence
 ```
 
-Contents: [Deployment](#1-deployment-run-the-app) · [Training](#2-training-the-bidirectional-model) ·
-[Tests](#3-tests) · [Use cases and limits](#4-what-works-and-what-does-not) ·
+Contents: [Deployment](#1-deployment-run-the-app) · [Tests](#2-tests) ·
+[Use cases and limits](#3-what-works-and-what-does-not) ·
 [User guide](app/docs/USER_GUIDE.md) · [Developer documentation](app/docs/DEVELOPER.md)
 
 ---
@@ -45,59 +45,52 @@ The web server itself uses only the Python standard library; there is no front-e
 
 ### 1.3 Model files
 
-The model files are too large for git (6.2 GB). On the project server (`cyber.cs.nor.ou.edu`) they are already
-in place and `app/run.sh` finds them with no configuration. On another machine, copy them and point the two
-environment variables at the copies:
-
-| File | Size | Default location | What it is |
-|---|---|---|---|
-| `slt2slg_moma_abl/upprefixslot/B/checkpoint_24.pth` | 3.0 GB | `$SIGN_APP_OUT/` | the bidirectional model (Section 2 trains it) |
-| `signrag_retrieval/rag_bank/` | 914 MB | `$SIGN_APP_OUT/` | clips of known signs, looked up for text → sign |
-| `signrag_retrieval/rag_bank_slots/slots_h2s.pkl` | 3 MB | `$SIGN_APP_OUT/` | word layout table of the clip bank |
-| `net_best_hand.pth`, `meta/mean.npy`, `meta/std.npy` | 76 MB | `$SIGN_APP_VAE/` | pose decoder (latent → keypoints) |
-| `pretrained_weight/mt5-base/` | 2.2 GB | repository root | language model, from `google/mt5-base` on Hugging Face |
-| RTMPose / YOLOX `.onnx` | 0.2 GB | downloaded on first start to `~/.cache/rtmlib` | pose detector |
+The model files (5.6 GB) are not in git. They are in the Google Drive folder
+**[sign_app_models](https://drive.google.com/drive/folders/1TiSP1rrbdYvhfqX5sSGrw212ErNtGQAt)**; download it into the repository root:
 
 ```bash
-export SIGN_APP_OUT=/path/to/out        # default: the project server's copy
-export SIGN_APP_VAE=/path/to/pose_vae   # default: the project server's copy
-huggingface-cli download google/mt5-base --local-dir pretrained_weight/mt5-base
+pip install gdown
+gdown --folder https://drive.google.com/drive/folders/1TiSP1rrbdYvhfqX5sSGrw212ErNtGQAt -O sign_app_models
 ```
+
+(Or open the link in a browser, download the folder and unpack it there.) The app then finds every file by itself:
+
+| File in `sign_app_models/` | Size | What it is |
+|---|---|---|
+| `out/slt2slg_moma_abl/upprefixslot/B/checkpoint_24.pth` | 3.2 GB | the bidirectional model |
+| `out/signrag_retrieval/rag_bank/` | 263 MB | clips of known signs, looked up for text → sign |
+| `out/signrag_retrieval/rag_bank_slots/slots_h2s.pkl` | 3 MB | word layout table of the clip bank |
+| `pose_vae/` | 79 MB | pose decoder (latent → keypoints) |
+| `mt5-base/` | 2.3 GB | language model ([google/mt5-base](https://huggingface.co/google/mt5-base)) |
+
+The pose detector (RTMPose / YOLOX, 0.2 GB of `.onnx`) is downloaded on the first start to `~/.cache/rtmlib`.
+To keep the folder elsewhere: `export SIGN_APP_MODELS=/path/to/sign_app_models`.
 
 ### 1.4 Start the server
 
 ```bash
-PYTHON=$(which python) GPU=0 PORT=7860 bash app/run.sh
+conda activate Uni-Sign
+bash app/run.sh                  # GPU 0, http://127.0.0.1:7860
 ```
 
-The server prints `serving on http://127.0.0.1:7860` at once and `ready in 17 s` when the model is loaded
-(17–25 s). Until then the page shows "loading" and both buttons are disabled. Options:
+The server prints `serving on http://127.0.0.1:7860` at once and `ready in 20 s` when the model is loaded
+(20–80 s). Until then the page shows "loading" and both buttons are disabled. Options:
 
 | Variable / flag | Default | Meaning |
 |---|---|---|
-| `GPU` | `2` | index of the GPU to use |
+| `GPU` | `0` | index of the GPU to use |
 | `PORT` | `7860` | port |
 | `HOST` | `127.0.0.1` | address to listen on (see 1.5 before changing it) |
-| `PYTHON` | the project server's conda Python | interpreter |
-| `--checkpoint`, `--bank_dir`, `--slots` | the files above | other model files |
+| `PYTHON` | `python` of the active conda env | interpreter |
+| `SIGN_APP_MODELS` | `./sign_app_models` | the model folder of 1.3 |
+| `--checkpoint`, `--bank_dir`, `--slots` | the files of 1.3 | other model files |
 | `--tmp_dir` | system temp folder | where an uploaded video is held while it is processed |
 
-To keep it running after you log out:
-
-```bash
-( GPU=0 PORT=7860 setsid nohup bash app/run.sh > app_server.out 2>&1 & )
-```
-
-On the project server (`cyber.cs.nor.ou.edu`), from the repository root; GPU 0 is lent out, so use GPU 1 or 3:
+To keep it running after you log out, and to stop it (on the project server GPU 0 is lent out: use `GPU=1` or `3`):
 
 ```bash
 ( setsid nohup env GPU=1 PORT=7860 bash app/run.sh > /tmp/signapp.out 2>&1 & )
-grep "ready in" /tmp/signapp.out                 # loaded when this prints, about 35 s
-```
-
-To stop it:
-
-```bash
+grep "ready in" /tmp/signapp.out                 # loaded when this prints
 ps -eo pid,args | grep "[a]pp/server.py"         # first column is the PID
 kill <PID>
 ```
@@ -125,47 +118,7 @@ curl -X POST -H 'Content-Type: application/json' -d '{"text":"Thank you for watc
 
 ---
 
-## 2. Training the bidirectional model
-
-One checkpoint serves both directions. The sign → text side (pose encoder + mT5 language model) is trained
-first and then frozen; the text → sign side (a generation head on the same mT5 encoder) is trained on top of
-it in two phases. `app/train_bidirectional.sh` holds the exact commands of the deployed model.
-
-```bash
-# data: pose sequences of OpenASL and How2Sign (RTMPose whole-body keypoints), see README_Uni-Sign.md, "Data preparation"
-bash app/train_bidirectional.sh A 0          # phase A: OpenASL,  30 epochs, about 4 h on one NVIDIA L40S
-bash app/train_bidirectional.sh B 0          # phase B: How2Sign, 30 epochs, about 2.5 h, starts from phase A's best
-bash app/train_bidirectional.sh eval 0 24    # score epoch 24: generate the test set, translate it back, BLEU
-```
-
-What the script runs (phase B; phase A is the same without the last two lines and with `--dataset OpenASL`):
-
-```bash
-deepspeed --include localhost:0 train_unified.py --train_stage 1 --epochs 30 \
-  --dataset How2Sign --task SLT --dtype fp32 --batch-size 64 --lr 1e-4 --weight-decay 0.02 \
-  --moma_recipe --moma_warmup_steps 2000 --gradient-clipping 0 --resume auto --cudnn_fast \
-  --pose_encoder shubert --slt_init $SLT \                       # frozen sign -> text side
-  --gen_head momadiff --gen_rag_mode prefix --gen_ema_decay 0.999 --gen_head_dropout 0.2 \
-  --diff_adaln upstream --cond_drop_prob 0.3 --rag_full_mask_prob 0 --rag_retr_drop_prob 0.1 \
-  --vae_checkpoint $V/net_best_hand.pth --vae_mean_path $V/meta/mean.npy --vae_std_path $V/meta/std.npy \
-  --rag_bank_dir $R/rag_bank --skip_slg_generation_val --output_dir $D/B \
-  --finetune $D/A/best_checkpoint.pth --rag_slots $R/rag_bank_slots/slots_h2s.pkl \
-  --legib_weight 1 --legib_self_reader --legib_max 8 --legib_steps 4
-```
-
-- `--train_stage 1` freezes everything except the generation head, so sign → text quality is unchanged by
-  this training (How2Sign test BLEU-4 16.26 before and after).
-- `--legib_*` (phase B): the frozen sign → text side reads each generated motion; its translation loss is
-  back-propagated into the generator, so the model is trained to produce signing that can be read back.
-- Result of the deployed checkpoint (phase B, epoch 24): back-translation BLEU-4 4.73 on the How2Sign test set.
-- To serve a newly trained checkpoint: `bash app/run.sh --checkpoint $D/B/checkpoint_24.pth`.
-
-Inputs of the training that are not produced by this script: the trained sign → text checkpoint (`$SLT`), the
-pose decoder (`$V`) and the clip bank (`$R/rag_bank`, built by `rag_bank_build.py` and `rag_bank_slots.py`).
-
----
-
-## 3. Tests
+## 2. Tests
 
 ```bash
 python -m unittest discover -s app/tests -v
@@ -178,11 +131,12 @@ python -m unittest discover -s app/tests -v
 | `app/tests/test_acceptance.py` | 9 | a running server (`SIGN_APP_URL`, default `http://127.0.0.1:7860`) | both use cases end to end through the HTTP API |
 
 Result: **30 tests, 30 pass** (35 s). Without a running server the 9 acceptance tests are
-skipped; without the sample clips (`app/demo_videos/`, dataset clips that are not in git) 2 of them are skipped.
+skipped; without the sample clips (`app/demo_videos/`, dataset clips that are not in git) 2 of them are skipped,
+and without Node.js the check that the page script parses is skipped.
 
 ---
 
-## 4. What works and what does not
+## 3. What works and what does not
 
 Works end to end: UC1 with camera recording and with video upload, the keypoint overlay, reading the translation
 aloud; UC2 with typed text and with dictation, the character and skeleton views, pace and playback speed; Chinese /

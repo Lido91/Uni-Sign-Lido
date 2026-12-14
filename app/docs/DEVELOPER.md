@@ -125,7 +125,7 @@ One file, three parts: `<style>`, markup, `<script>`. No dependencies.
 
 | Part | Lines | Role |
 |---|---|---|
-| constants | top | paths (`SIGN_APP_OUT`, `SIGN_APP_VAE`), `FPS`, limits (`MAX_SECONDS`, `MAX_UPLOAD`, `MAX_WORDS`) |
+| constants | top | paths (`SIGN_APP_MODELS`, or `SIGN_APP_OUT` + `SIGN_APP_VAE`), `FPS`, limits (`MAX_SECONDS`, `MAX_UPLOAD`, `MAX_WORDS`) |
 | `PoseExtractor` | ~65 | decodes the video, resamples it to 24 fps, runs person detection once and RTMPose in batches of 32 |
 | `polish_motion` | ~180 | generated keypoints → character animation: fixed shoulder width and head size, adaptive smoothing, rest pose |
 | `Engine` | ~280 | builds the model; `retrieval`, `text2sign`, `translate_keypoints`, `sign2text` |
