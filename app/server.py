@@ -39,7 +39,7 @@ import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-# where the model files live; override on another machine (app/README.md lists the files)
+# where the model files live; override on another machine (README.md lists the files)
 O = os.environ.get("SIGN_APP_OUT", "/data/hwu/Uni_sign_repo/out")
 VAE = os.environ.get("SIGN_APP_VAE", "/data/hwu/momadiff_repo/checkpoints/how2sign/kl_vae_h2s_openasl_pose2d")
 CKPT = f"{O}/slt2slg_moma_abl/upprefixslot/B/checkpoint_24.pth"

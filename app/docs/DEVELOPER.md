@@ -1,7 +1,7 @@
 # Developer documentation — Sign ⇄ Text
 
 For someone who has to change the app. User-facing behaviour: [USER_GUIDE.md](USER_GUIDE.md). Setup, deployment
-and training: [../README.md](../README.md).
+and training: [README.md](../../README.md).
 
 ## 1. Layout
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Two-way sign language web app (app/server.py). One GPU, about 5 GB. Setup and model files: app/README.md
+# Two-way sign language web app (app/server.py). One GPU, about 5 GB. Setup and model files: README.md
 #   bash app/run.sh                    # GPU 2, http://127.0.0.1:7860
 #   GPU=1 PORT=7861 bash app/run.sh
 # Open it from a laptop through a tunnel (camera and microphone need https or localhost):

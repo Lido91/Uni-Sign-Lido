@@ -3,7 +3,7 @@
     python -m unittest app/tests/test_acceptance.py -v
     SIGN_APP_URL=http://127.0.0.1:7861 python -m unittest app/tests/test_acceptance.py -v
 They are skipped when no server answers. The sign -> text tests also need the sample clips in app/demo_videos/
-(training clips of How2Sign and OpenASL, see app/README.md); without them those tests are skipped.
+(training clips of How2Sign and OpenASL, see README.md); without them those tests are skipped.
 """
 import csv
 import json
