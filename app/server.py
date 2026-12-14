@@ -39,9 +39,12 @@ import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-# where the model files live; override on another machine (README.md lists the files)
-O = os.environ.get("SIGN_APP_OUT", "/data/hwu/Uni_sign_repo/out")
-VAE = os.environ.get("SIGN_APP_VAE", "/data/hwu/momadiff_repo/checkpoints/how2sign/kl_vae_h2s_openasl_pose2d")
+# where the model files live: the sign_app_models folder of README.md, section 1.3
+MODELS = os.environ.get("SIGN_APP_MODELS", os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                                                         "sign_app_models"))
+O = os.environ.get("SIGN_APP_OUT", f"{MODELS}/out")
+VAE = os.environ.get("SIGN_APP_VAE", f"{MODELS}/pose_vae")
+MT5 = f"{MODELS}/mt5-base"      # else ./pretrained_weight/mt5-base (config.py)
 CKPT = f"{O}/slt2slg_moma_abl/upprefixslot/B/checkpoint_24.pth"
 BANK = f"{O}/signrag_retrieval/rag_bank"
 SLOTS = f"{O}/signrag_retrieval/rag_bank_slots/slots_h2s.pkl"
@@ -293,6 +296,8 @@ class Engine:
             "--vae_mean_path", f"{VAE}/meta/mean.npy", "--vae_std_path", f"{VAE}/meta/std.npy",
             "--unified_checkpoint", ckpt])
         args.distributed, args.default_task = False, "t2p"
+        if os.path.isfile(f"{MT5}/pytorch_model.bin"):
+            args.llm_path = MT5
         self.args, self.device = args, torch.device("cuda")
 
         STATE["stage"] = "building the model"
