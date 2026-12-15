@@ -48,15 +48,18 @@ The web server itself uses only the Python standard library; there is no front-e
 
 ### 1.3 Model files
 
-The model files (5.6 GB) are not in git. They are in the Google Drive folder
-**[sign_app_models](https://drive.google.com/drive/folders/1TiSP1rrbdYvhfqX5sSGrw212ErNtGQAt)**; download it into the repository root:
+The model files (5.5 GB) are not in git. Download them as one file,
+**[sign_app_models.tar](https://drive.google.com/file/d/11cA6UvOK7lpKhDaKQ0wf6N7ehBZaP_Ty/view)** (Google Drive), and unpack it in the
+repository root:
 
 ```bash
-pip install gdown
-gdown --folder https://drive.google.com/drive/folders/1TiSP1rrbdYvhfqX5sSGrw212ErNtGQAt -O sign_app_models
+wget -O sign_app_models.tar "https://drive.usercontent.google.com/download?id=11cA6UvOK7lpKhDaKQ0wf6N7ehBZaP_Ty&export=download&confirm=t"
+tar xf sign_app_models.tar && rm sign_app_models.tar       # -> ./sign_app_models
 ```
 
-(Or open the link in a browser, download the folder and unpack it there.) The app then finds every file by itself:
+In a browser: open the link and click *Download* (Google says it cannot scan a file this large: *Download anyway*).
+SHA-256 of the file: `69ba47cd2a6872230ba52aa56d09aaf0cf448ae1fc68bef9abe707c3b2d04903`.
+The same files one by one: [Drive folder](https://drive.google.com/drive/folders/1TiSP1rrbdYvhfqX5sSGrw212ErNtGQAt). The app then finds every file by itself:
 
 | File in `sign_app_models/` | Size | What it is |
 |---|---|---|
