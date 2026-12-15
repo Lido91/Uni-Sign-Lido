@@ -29,7 +29,9 @@ Contents: [Deployment](#1-deployment-run-the-app) · [Tests](#2-tests) ·
 ### 1.1 Requirements
 
 - Linux, one NVIDIA GPU with 6 GB of free memory (the app uses about 5.1 GB), CUDA 12 driver.
-- Python 3.9 with the packages of this repository (`environment.yml`, or `requirements.txt` + the two below).
+- Conda (Miniconda or Anaconda); 1.2 creates a Python 3.9 environment from `requirements.txt` and the ONNX
+  Runtime line.
+- About 21 GB of disk: the environment (9.4 GB), the model files (5.5 GB) and their download while it is unpacked.
 - A current Chrome, Edge or Safari on the user's computer.
 
 ### 1.2 Install
@@ -79,8 +81,8 @@ conda activate Uni-Sign
 bash app/run.sh                  # GPU 0, http://127.0.0.1:7860
 ```
 
-The server prints `serving on http://127.0.0.1:7860` at once and `ready in 20 s` when the model is loaded
-(20–80 s). Until then the page shows "loading" and both buttons are disabled. Options:
+The server prints `serving on http://127.0.0.1:7860` at once and `ready in 30 s` when the model is loaded
+(15–80 s; the first start also downloads the pose detector). Until then the page shows "loading" and both buttons are disabled. Options:
 
 | Variable / flag | Default | Meaning |
 |---|---|---|
@@ -136,9 +138,9 @@ python -m unittest discover -s app/tests -v
 | `app/tests/test_server_unit.py` | 13 | Python packages, no GPU | motion clean-up; HTTP routes, limits and error codes while the model is loading |
 | `app/tests/test_acceptance.py` | 9 | a running server (`SIGN_APP_URL`, default `http://127.0.0.1:7860`) | both use cases end to end through the HTTP API |
 
-Result: **30 tests, 30 pass** (35 s). Without a running server the 9 acceptance tests are
-skipped; without the sample clips (`app/demo_videos/`, dataset clips that are not in git) 2 of them are skipped,
-and without Node.js the check that the page script parses is skipped.
+Result: **30 tests, 30 pass** (90 s). Without a running server the 9 acceptance tests are
+skipped; without the sample clips (`app/demo_videos/`, dataset clips that are not in git) 2 of them are skipped
+(the rest then takes 20 s), and without Node.js the check that the page script parses is skipped.
 
 ---
 

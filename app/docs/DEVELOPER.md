@@ -1,7 +1,7 @@
 # Developer documentation — Sign ⇄ Text
 
-For someone who has to change the app. User-facing behaviour: [USER_GUIDE.md](USER_GUIDE.md). Setup, deployment
-and training: [README.md](../../README.md).
+For someone who has to change the app. User-facing behaviour: [USER_GUIDE.md](USER_GUIDE.md). Setup and
+deployment: [README.md](../../README.md).
 
 ## 1. Layout
 
@@ -166,7 +166,7 @@ dictation, read-aloud, and the look of the page at phone and desktop width.
 
 - Log: the server prints one line per request (`text2sign 44 frames in 0.8 s: '...'`) and tracebacks of 500s.
 - Health: `curl http://127.0.0.1:7860/api/health`.
-- Restart: stop the Python process by its PID, then start `app/run.sh` again. The model is ready in 17–25 s.
+- Restart: stop the Python process by its PID, then start `app/run.sh` again. The model is ready in 15–80 s.
 - GPU memory: about 5.1 GB. If the GPU is full at start, `/api/health` reports `stage: failed` with the error.
 - Known review findings that are still open: a request body is read into memory before it is checked (up to
   300 MB per upload); a JSON body that is not an object gives 500 instead of 400; no rate limiting.
